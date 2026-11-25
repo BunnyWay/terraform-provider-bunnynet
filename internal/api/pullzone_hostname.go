@@ -4,7 +4,7 @@
 package api
 
 import (
-	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -25,13 +25,13 @@ type PullzoneHostname struct {
 	CertificateKey    string `json:"CertificateKey"`
 }
 
-func (c *Client) CreatePullzoneHostname(data PullzoneHostname) (PullzoneHostname, error) {
+func (c *Client) CreatePullzoneHostname(ctx context.Context, data PullzoneHostname) (PullzoneHostname, error) {
 	pullzoneId := data.PullzoneId
 	if pullzoneId == 0 {
 		return PullzoneHostname{}, errors.New("pullzone is required")
 	}
 
-	pullzone, err := c.GetPullzone(data.PullzoneId)
+	pullzone, err := c.GetPullzone(ctx, data.PullzoneId)
 	if err != nil {
 		return PullzoneHostname{}, err
 	}
@@ -45,7 +45,7 @@ func (c *Client) CreatePullzoneHostname(data PullzoneHostname) (PullzoneHostname
 			data.Id = pullzone.Hostnames[hostnameIdx].Id
 			data.PullzoneId = pullzone.Id
 
-			return c.UpdatePullzoneHostname(data, pullzone.Hostnames[hostnameIdx])
+			return c.UpdatePullzoneHostname(ctx, data, pullzone.Hostnames[hostnameIdx])
 		}
 
 		return PullzoneHostname{}, errors.New("The hostname is already registed for this pullzone")
@@ -59,7 +59,7 @@ func (c *Client) CreatePullzoneHostname(data PullzoneHostname) (PullzoneHostname
 		return PullzoneHostname{}, err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/pullzone/%d/addHostname", c.apiUrl, pullzoneId), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/addHostname", pullzoneId), body)
 	if err != nil {
 		return PullzoneHostname{}, err
 	}
@@ -77,7 +77,7 @@ func (c *Client) CreatePullzoneHostname(data PullzoneHostname) (PullzoneHostname
 
 	utils.Drain(resp.Body) // force drain before the next request
 
-	pullzone, err = c.GetPullzone(pullzoneId)
+	pullzone, err = c.GetPullzone(ctx, pullzoneId)
 	if err != nil {
 		return PullzoneHostname{}, err
 	}
@@ -94,14 +94,14 @@ func (c *Client) CreatePullzoneHostname(data PullzoneHostname) (PullzoneHostname
 			hostname.Certificate = data.Certificate
 			hostname.CertificateKey = data.CertificateKey
 
-			return c.UpdatePullzoneHostname(hostname, previousData)
+			return c.UpdatePullzoneHostname(ctx, hostname, previousData)
 		}
 	}
 
 	return PullzoneHostname{}, errors.New("Hostname not found")
 }
 
-func (c *Client) UpdatePullzoneHostname(data PullzoneHostname, previousData PullzoneHostname) (PullzoneHostname, error) {
+func (c *Client) UpdatePullzoneHostname(ctx context.Context, data PullzoneHostname, previousData PullzoneHostname) (PullzoneHostname, error) {
 	pullzoneId := data.PullzoneId
 	if pullzoneId == 0 {
 		return PullzoneHostname{}, errors.New("pullzone is required")
@@ -129,7 +129,7 @@ func (c *Client) UpdatePullzoneHostname(data PullzoneHostname, previousData Pull
 			return PullzoneHostname{}, err
 		}
 
-		resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/pullzone/%d/removeCertificate", c.apiUrl, pullzoneId), bytes.NewReader(body))
+		resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/pullzone/%d/removeCertificate", pullzoneId), body)
 		if err != nil {
 			return PullzoneHostname{}, err
 		}
@@ -162,7 +162,7 @@ func (c *Client) UpdatePullzoneHostname(data PullzoneHostname, previousData Pull
 			return PullzoneHostname{}, err
 		}
 
-		resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/pullzone/%d/addCertificate", c.apiUrl, pullzoneId), bytes.NewReader(body))
+		resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/addCertificate", pullzoneId), body)
 		if err != nil {
 			return PullzoneHostname{}, err
 		}
@@ -182,7 +182,7 @@ func (c *Client) UpdatePullzoneHostname(data PullzoneHostname, previousData Pull
 	}
 
 	if shouldAddManagedCertificate {
-		resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/pullzone/loadFreeCertificate?hostname=%s", c.apiUrl, data.Name), nil)
+		resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/pullzone/loadFreeCertificate?hostname=%s", data.Name), nil)
 		if err != nil {
 			return PullzoneHostname{}, err
 		}
@@ -211,7 +211,7 @@ func (c *Client) UpdatePullzoneHostname(data PullzoneHostname, previousData Pull
 			return PullzoneHostname{}, err
 		}
 
-		resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/pullzone/%d/setForceSSL", c.apiUrl, pullzoneId), bytes.NewReader(body))
+		resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/setForceSSL", pullzoneId), body)
 		if err != nil {
 			return PullzoneHostname{}, err
 		}
@@ -230,11 +230,11 @@ func (c *Client) UpdatePullzoneHostname(data PullzoneHostname, previousData Pull
 		utils.Drain(resp.Body) // force drain before the next request
 	}
 
-	return c.GetPullzoneHostname(pullzoneId, data.Id)
+	return c.GetPullzoneHostname(ctx, pullzoneId, data.Id)
 }
 
-func (c *Client) GetPullzoneHostname(pullzoneId int64, id int64) (PullzoneHostname, error) {
-	pullzone, err := c.GetPullzone(pullzoneId)
+func (c *Client) GetPullzoneHostname(ctx context.Context, pullzoneId int64, id int64) (PullzoneHostname, error) {
+	pullzone, err := c.GetPullzone(ctx, pullzoneId)
 	if err != nil {
 		return PullzoneHostname{}, err
 	}
@@ -249,8 +249,8 @@ func (c *Client) GetPullzoneHostname(pullzoneId int64, id int64) (PullzoneHostna
 	return PullzoneHostname{}, ErrNotFound
 }
 
-func (c *Client) GetPullzoneHostnameByName(pullzoneId int64, hostname string) (PullzoneHostname, error) {
-	pullzone, err := c.GetPullzone(pullzoneId)
+func (c *Client) GetPullzoneHostnameByName(ctx context.Context, pullzoneId int64, hostname string) (PullzoneHostname, error) {
+	pullzone, err := c.GetPullzone(ctx, pullzoneId)
 	if err != nil {
 		return PullzoneHostname{}, err
 	}
@@ -265,7 +265,7 @@ func (c *Client) GetPullzoneHostnameByName(pullzoneId int64, hostname string) (P
 	return PullzoneHostname{}, errors.New("Hostname not found")
 }
 
-func (c *Client) DeletePullzoneHostname(pullzoneId int64, hostname string) error {
+func (c *Client) DeletePullzoneHostname(ctx context.Context, pullzoneId int64, hostname string) error {
 	body, err := json.Marshal(map[string]interface{}{
 		"Hostname": hostname,
 	})
@@ -274,7 +274,7 @@ func (c *Client) DeletePullzoneHostname(pullzoneId int64, hostname string) error
 		return err
 	}
 
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/pullzone/%d/removeHostname", c.apiUrl, pullzoneId), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/pullzone/%d/removeHostname", pullzoneId), body)
 	if err != nil {
 		return err
 	}

@@ -112,7 +112,7 @@ func (d *RegionDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		return
 	}
 
-	region, err := d.client.GetRegion(data.RegionCode.ValueString())
+	region, err := d.client.GetRegion(ctx, data.RegionCode.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to read region, got error: %s", err))
 		return

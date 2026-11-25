@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -183,7 +182,7 @@ type Pullzone struct {
 
 var pullzoneCache = memorycache.New[int64, Pullzone]()
 
-func (c *Client) GetPullzone(id int64) (Pullzone, error) {
+func (c *Client) GetPullzone(ctx context.Context, id int64) (Pullzone, error) {
 	if os.Getenv("TF_BUNNYNET_PULLZONE_CACHE") == "true" {
 		v, ok := pullzoneCache.Get(id)
 		if ok {
@@ -192,7 +191,7 @@ func (c *Client) GetPullzone(id int64) (Pullzone, error) {
 	}
 
 	var data Pullzone
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/pullzone/%d", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/pullzone/%d", id), nil)
 	if err != nil {
 		return data, err
 	}
@@ -227,7 +226,7 @@ func (c *Client) GetPullzone(id int64) (Pullzone, error) {
 func (c *Client) GetPullzoneByName(ctx context.Context, name string) (Pullzone, error) {
 	var data Pullzone
 
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/pullzone?search=%s", c.apiUrl, name), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/pullzone?search=%s", name), nil)
 	if err != nil {
 		return data, err
 	}
@@ -243,7 +242,7 @@ func (c *Client) GetPullzoneByName(ctx context.Context, name string) (Pullzone, 
 		return data, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("GET /pullzone?search=%s: %+v", name, string(bodyResp)))
+	tflog.Debug(ctx, fmt.Sprintf("GET /pullzone?search=%s: %+v", name, string(bodyResp)))
 
 	var result struct {
 		Items []Pullzone `json:"Items"`
@@ -258,14 +257,14 @@ func (c *Client) GetPullzoneByName(ctx context.Context, name string) (Pullzone, 
 
 	for _, pullzone := range result.Items {
 		if pullzone.Name == name {
-			return c.GetPullzone(pullzone.Id)
+			return c.GetPullzone(ctx, pullzone.Id)
 		}
 	}
 
 	return data, errors.New("Pullzone not found")
 }
 
-func (c *Client) CreatePullzone(data Pullzone) (Pullzone, error) {
+func (c *Client) CreatePullzone(ctx context.Context, data Pullzone) (Pullzone, error) {
 	switch data.OriginType {
 	case PullzoneOriginTypeComputeScript:
 		data.OriginUrl = PullzoneOriginUrlForComputeScript
@@ -278,7 +277,7 @@ func (c *Client) CreatePullzone(data Pullzone) (Pullzone, error) {
 		return Pullzone{}, err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/pullzone", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/pullzone", body)
 	if err != nil {
 		return Pullzone{}, err
 	}
@@ -308,7 +307,7 @@ func (c *Client) CreatePullzone(data Pullzone) (Pullzone, error) {
 	return dataApiResult, nil
 }
 
-func (c *Client) UpdatePullzone(dataApi Pullzone) (Pullzone, error) {
+func (c *Client) UpdatePullzone(ctx context.Context, dataApi Pullzone) (Pullzone, error) {
 	id := dataApi.Id
 
 	switch dataApi.OriginType {
@@ -323,15 +322,15 @@ func (c *Client) UpdatePullzone(dataApi Pullzone) (Pullzone, error) {
 		return Pullzone{}, err
 	}
 
-	return c.UpdatePullzoneWithBody(id, body)
+	return c.UpdatePullzoneWithBody(ctx, id, body)
 }
 
-func (c *Client) UpdatePullzoneWithBody(id int64, body []byte) (Pullzone, error) {
+func (c *Client) UpdatePullzoneWithBody(ctx context.Context, id int64, body []byte) (Pullzone, error) {
 	if os.Getenv("TF_BUNNYNET_PULLZONE_CACHE") == "true" {
 		pullzoneCache.Delete(id)
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/pullzone/%d", c.apiUrl, id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d", id), body)
 	if err != nil {
 		return Pullzone{}, err
 	}
@@ -349,7 +348,7 @@ func (c *Client) UpdatePullzoneWithBody(id int64, body []byte) (Pullzone, error)
 
 	utils.Drain(resp.Body) // force drain before the next request
 
-	dataApiResult, err := c.GetPullzone(id)
+	dataApiResult, err := c.GetPullzone(ctx, id)
 	if err != nil {
 		return dataApiResult, err
 	}
@@ -357,12 +356,12 @@ func (c *Client) UpdatePullzoneWithBody(id int64, body []byte) (Pullzone, error)
 	return dataApiResult, nil
 }
 
-func (c *Client) DeletePullzone(id int64) error {
+func (c *Client) DeletePullzone(ctx context.Context, id int64) error {
 	if os.Getenv("TF_BUNNYNET_PULLZONE_CACHE") == "true" {
 		pullzoneCache.Delete(id)
 	}
 
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/pullzone/%d", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/pullzone/%d", id), nil)
 	if err != nil {
 		return err
 	}

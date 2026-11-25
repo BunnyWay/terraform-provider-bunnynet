@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -46,12 +45,12 @@ const (
 func (c *Client) GetPullzoneAccessList(ctx context.Context, pullzoneId int64, listId int64) (PullzoneAccessList, error) {
 	var result PullzoneAccessList
 
-	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(pullzoneId)
+	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, pullzoneId)
 	if err != nil {
 		return result, err
 	}
 
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/%d/access-lists/%d", c.apiUrl, shieldZoneId, listId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d/access-lists/%d", shieldZoneId, listId), nil)
 	if err != nil {
 		return result, err
 	}
@@ -108,7 +107,7 @@ func (c *Client) GetPullzoneAccessList(ctx context.Context, pullzoneId int64, li
 func (c *Client) CreatePullzoneAccessList(ctx context.Context, data PullzoneAccessList) (PullzoneAccessList, error) {
 	var result PullzoneAccessList
 
-	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(data.PullzoneId)
+	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, data.PullzoneId)
 	if err != nil {
 		return result, err
 	}
@@ -125,7 +124,7 @@ func (c *Client) CreatePullzoneAccessList(ctx context.Context, data PullzoneAcce
 
 	tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone/%d/access-lists: %s", shieldZoneId, string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/shield/shield-zone/%d/access-lists", c.apiUrl, shieldZoneId), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/shield/shield-zone/%d/access-lists", shieldZoneId), body)
 	if err != nil {
 		return result, err
 	}
@@ -170,7 +169,7 @@ func (c *Client) CreatePullzoneAccessList(ctx context.Context, data PullzoneAcce
 func (c *Client) UpdatePullzoneAccessList(ctx context.Context, data PullzoneAccessList) (PullzoneAccessList, error) {
 	var result PullzoneAccessList
 
-	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(data.PullzoneId)
+	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, data.PullzoneId)
 	if err != nil {
 		return result, err
 	}
@@ -184,7 +183,7 @@ func (c *Client) UpdatePullzoneAccessList(ctx context.Context, data PullzoneAcce
 		return result, err
 	}
 
-	resp, err := c.doRequest(http.MethodPatch, fmt.Sprintf("%s/shield/shield-zone/%d/access-lists/%d", c.apiUrl, shieldZoneId, data.Id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/shield-zone/%d/access-lists/%d", shieldZoneId, data.Id), body)
 	if err != nil {
 		return result, err
 	}
@@ -225,12 +224,12 @@ func (c *Client) UpdatePullzoneAccessList(ctx context.Context, data PullzoneAcce
 }
 
 func (c *Client) DeletePullzoneAccessList(ctx context.Context, pullzoneId int64, listId int64) error {
-	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(pullzoneId)
+	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, pullzoneId)
 	if err != nil {
 		return err
 	}
 
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/shield/shield-zone/%d/access-lists/%d", c.apiUrl, shieldZoneId, listId), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/shield/shield-zone/%d/access-lists/%d", shieldZoneId, listId), nil)
 	if err != nil {
 		return err
 	}
@@ -266,7 +265,7 @@ type pullzoneAccessListInfo struct {
 func (c *Client) GetPullzoneAccessLists(ctx context.Context, pullzoneId int64, query PullzoneAccessListQuery) ([]PullzoneAccessList, error) {
 	var result []PullzoneAccessList
 
-	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(pullzoneId)
+	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, pullzoneId)
 	if err != nil {
 		return result, err
 	}
@@ -294,7 +293,7 @@ func (c *Client) GetPullzoneAccessLists(ctx context.Context, pullzoneId int64, q
 func (c *Client) getPullzoneAccessLists(ctx context.Context, shieldZoneId int64, query PullzoneAccessListQuery) ([]pullzoneAccessListInfo, error) {
 	var result []pullzoneAccessListInfo
 
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/%d/access-lists", c.apiUrl, shieldZoneId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d/access-lists", shieldZoneId), nil)
 	if err != nil {
 		return result, err
 	}
@@ -379,9 +378,7 @@ func (c *Client) updatePullzoneAccessListConfiguration(ctx context.Context, shie
 		return err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("PATCH /shield/shield-zone/%d/access-lists/configurations/%d", shieldZoneId, accessListInfo.ConfigurationId))
-
-	resp, err := c.doRequest(http.MethodPatch, fmt.Sprintf("%s/shield/shield-zone/%d/access-lists/configurations/%d", c.apiUrl, shieldZoneId, accessListInfo.ConfigurationId), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/shield-zone/%d/access-lists/configurations/%d", shieldZoneId, accessListInfo.ConfigurationId), body)
 	if err != nil {
 		return err
 	}

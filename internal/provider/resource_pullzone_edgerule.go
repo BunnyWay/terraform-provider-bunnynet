@@ -262,7 +262,7 @@ func (r *PullzoneEdgeruleResource) Read(ctx context.Context, req resource.ReadRe
 
 	pullzoneId := data.PullzoneId.ValueInt64()
 	pzMutex.Lock(pullzoneId)
-	dataApi, err := r.client.GetPullzoneEdgerule(data.PullzoneId.ValueInt64(), data.Id.ValueString())
+	dataApi, err := r.client.GetPullzoneEdgerule(ctx, data.PullzoneId.ValueInt64(), data.Id.ValueString())
 	pzMutex.Unlock(pullzoneId)
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
@@ -318,7 +318,7 @@ func (r *PullzoneEdgeruleResource) Delete(ctx context.Context, req resource.Dele
 
 	pullzoneId := data.PullzoneId.ValueInt64()
 	pzMutex.Lock(pullzoneId)
-	err := r.client.DeletePullzoneEdgerule(data.PullzoneId.ValueInt64(), data.Id.ValueString())
+	err := r.client.DeletePullzoneEdgerule(ctx, data.PullzoneId.ValueInt64(), data.Id.ValueString())
 	pzMutex.Unlock(pullzoneId)
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting edgerule", err.Error()))
@@ -338,7 +338,7 @@ func (r *PullzoneEdgeruleResource) ImportState(ctx context.Context, req resource
 		return
 	}
 
-	edgerule, err := r.client.GetPullzoneEdgerule(pullzoneId, guid)
+	edgerule, err := r.client.GetPullzoneEdgerule(ctx, pullzoneId, guid)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error finding edgerule", err.Error()))
 		return

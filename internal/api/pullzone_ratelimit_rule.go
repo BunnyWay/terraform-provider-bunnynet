@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -49,9 +48,7 @@ type PullzoneRatelimitRule struct {
 }
 
 func (c *Client) GetPullzoneRatelimitRule(ctx context.Context, pullzoneId int64, ruleId int64) (PullzoneRatelimitRule, error) {
-	tflog.Info(ctx, fmt.Sprintf("GET /shield/rate-limit/%d", ruleId))
-
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/rate-limit/%d", c.apiUrl, ruleId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/rate-limit/%d", ruleId), nil)
 	if err != nil {
 		return PullzoneRatelimitRule{}, err
 	}
@@ -88,20 +85,21 @@ func (c *Client) GetPullzoneRatelimitRule(ctx context.Context, pullzoneId int64,
 }
 
 func (c *Client) CreatePullzoneRatelimitRule(ctx context.Context, data PullzoneRatelimitRule) (PullzoneRatelimitRule, error) {
-	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(data.PullzoneId)
+	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, data.PullzoneId)
 	if err != nil {
 		return PullzoneRatelimitRule{}, err
 	}
 
 	data.ShieldZoneId = shieldZoneId
+
 	body, err := json.Marshal(data)
 	if err != nil {
 		return PullzoneRatelimitRule{}, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("POST /shield/rate-limit: %s", string(body)))
+	tflog.Debug(ctx, fmt.Sprintf("POST /shield/rate-limit: %s", string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/shield/rate-limit", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/rate-limit", body)
 	if err != nil {
 		return PullzoneRatelimitRule{}, err
 	}
@@ -139,9 +137,9 @@ func (c *Client) UpdatePullzoneRatelimitRule(ctx context.Context, data PullzoneR
 		return PullzoneRatelimitRule{}, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("PATCH /shield/rate-limit/%d: %s", data.Id, string(body)))
+	tflog.Debug(ctx, fmt.Sprintf("PATCH /shield/rate-limit/%d: %s", data.Id, string(body)))
 
-	resp, err := c.doRequest(http.MethodPatch, fmt.Sprintf("%s/shield/rate-limit/%d", c.apiUrl, data.Id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/rate-limit/%d", data.Id), body)
 	if err != nil {
 		return PullzoneRatelimitRule{}, err
 	}
@@ -174,9 +172,7 @@ func (c *Client) UpdatePullzoneRatelimitRule(ctx context.Context, data PullzoneR
 }
 
 func (c *Client) DeletePullzoneRatelimitRule(ctx context.Context, ruleId int64) error {
-	tflog.Info(ctx, fmt.Sprintf("DELETE /shield/rate-limit/%d", ruleId))
-
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/shield/rate-limit/%d", c.apiUrl, ruleId), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/shield/rate-limit/%d", ruleId), nil)
 	if err != nil {
 		return err
 	}

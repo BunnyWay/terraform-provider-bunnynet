@@ -4,7 +4,7 @@
 package api
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,15 +19,15 @@ type StreamCollection struct {
 	LibraryId int64  `json:"videoLibraryId"`
 }
 
-func (c *Client) GetStreamCollection(libraryId int64, id string) (StreamCollection, error) {
+func (c *Client) GetStreamCollection(ctx context.Context, libraryId int64, id string) (StreamCollection, error) {
 	var data StreamCollection
 
-	library, err := c.GetStreamLibrary(libraryId)
+	library, err := c.GetStreamLibrary(ctx, libraryId)
 	if err != nil {
 		return data, err
 	}
 
-	resp, err := c.doStreamRequest(library, http.MethodGet, fmt.Sprintf("collections/%s", id), nil)
+	resp, err := c.doStreamRequest(ctx, library, http.MethodGet, fmt.Sprintf("collections/%s", id), nil)
 	if err != nil {
 		return data, err
 	}
@@ -55,18 +55,18 @@ func (c *Client) GetStreamCollection(libraryId int64, id string) (StreamCollecti
 	return data, nil
 }
 
-func (c *Client) CreateStreamCollection(dataApi StreamCollection) (StreamCollection, error) {
+func (c *Client) CreateStreamCollection(ctx context.Context, dataApi StreamCollection) (StreamCollection, error) {
 	body, err := json.Marshal(dataApi)
 	if err != nil {
 		return StreamCollection{}, err
 	}
 
-	library, err := c.GetStreamLibrary(dataApi.LibraryId)
+	library, err := c.GetStreamLibrary(ctx, dataApi.LibraryId)
 	if err != nil {
 		return StreamCollection{}, err
 	}
 
-	resp, err := c.doStreamRequest(library, http.MethodPost, "collections", bytes.NewReader(body))
+	resp, err := c.doStreamRequest(ctx, library, http.MethodPost, "collections", body)
 	if err != nil {
 		return StreamCollection{}, err
 	}
@@ -96,7 +96,7 @@ func (c *Client) CreateStreamCollection(dataApi StreamCollection) (StreamCollect
 	return dataApiResult, nil
 }
 
-func (c *Client) UpdateStreamCollection(dataApi StreamCollection) (StreamCollection, error) {
+func (c *Client) UpdateStreamCollection(ctx context.Context, dataApi StreamCollection) (StreamCollection, error) {
 	id := dataApi.Id
 
 	body, err := json.Marshal(dataApi)
@@ -104,12 +104,12 @@ func (c *Client) UpdateStreamCollection(dataApi StreamCollection) (StreamCollect
 		return StreamCollection{}, err
 	}
 
-	library, err := c.GetStreamLibrary(dataApi.LibraryId)
+	library, err := c.GetStreamLibrary(ctx, dataApi.LibraryId)
 	if err != nil {
 		return StreamCollection{}, err
 	}
 
-	resp, err := c.doStreamRequest(library, http.MethodPost, fmt.Sprintf("collections/%s", id), bytes.NewReader(body))
+	resp, err := c.doStreamRequest(ctx, library, http.MethodPost, fmt.Sprintf("collections/%s", id), body)
 	if err != nil {
 		return StreamCollection{}, err
 	}
@@ -127,7 +127,7 @@ func (c *Client) UpdateStreamCollection(dataApi StreamCollection) (StreamCollect
 
 	utils.Drain(resp.Body) // force drain before the next request
 
-	dataApiResult, err := c.GetStreamCollection(dataApi.LibraryId, id)
+	dataApiResult, err := c.GetStreamCollection(ctx, dataApi.LibraryId, id)
 	if err != nil {
 		return dataApiResult, err
 	}
@@ -135,13 +135,13 @@ func (c *Client) UpdateStreamCollection(dataApi StreamCollection) (StreamCollect
 	return dataApiResult, nil
 }
 
-func (c *Client) DeleteStreamCollection(libraryId int64, id string) error {
-	library, err := c.GetStreamLibrary(libraryId)
+func (c *Client) DeleteStreamCollection(ctx context.Context, libraryId int64, id string) error {
+	library, err := c.GetStreamLibrary(ctx, libraryId)
 	if err != nil {
 		return err
 	}
 
-	resp, err := c.doStreamRequest(library, http.MethodDelete, fmt.Sprintf("collections/%s", id), nil)
+	resp, err := c.doStreamRequest(ctx, library, http.MethodDelete, fmt.Sprintf("collections/%s", id), nil)
 	if err != nil {
 		return err
 	}

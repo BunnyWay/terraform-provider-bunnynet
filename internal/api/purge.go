@@ -7,7 +7,6 @@ import (
 	"context"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -20,10 +19,7 @@ func (c *Client) UrlPurgeCache(ctx context.Context, urlToPurge string, exactPath
 		"exactPath": []string{strconv.FormatBool(exactPath)},
 	}
 
-	queryEncoded := query.Encode()
-	tflog.Info(ctx, fmt.Sprintf("POST /purge?%s", queryEncoded))
-
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/purge?%s", c.apiUrl, queryEncoded), nil)
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/purge?%s", query.Encode()), nil)
 	if err != nil {
 		return err
 	}

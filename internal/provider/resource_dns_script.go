@@ -204,7 +204,7 @@ func (r *DnsScriptResource) Delete(ctx context.Context, req resource.DeleteReque
 		return
 	}
 
-	err := r.client.DeleteComputeScript(data.Id.ValueInt64())
+	err := r.client.DeleteComputeScript(ctx, data.Id.ValueInt64())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting DNS script", err.Error()))
 	}

@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -31,7 +30,7 @@ type PullzoneShieldBotCategoryBot struct {
 func (c *Client) getPullzoneShieldBotCategorization(ctx context.Context, shieldZoneId int64) ([]PullzoneShieldBotCategory, error) {
 	var result []PullzoneShieldBotCategory
 
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/%d/bot-categorization", c.apiUrl, shieldZoneId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d/bot-categorization", shieldZoneId), nil)
 	if err != nil {
 		return result, err
 	}
@@ -115,16 +114,12 @@ func (c *Client) pullzoneShieldBotCategorizationUpdateCategoryAction(ctx context
 		return err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("PUT /shield/shield-zone/%d/bot-categorization/categories/%d: %s", shieldZoneId, categoryId, string(body)))
-
-	resp, err := c.doRequest(http.MethodPut, fmt.Sprintf("%s/shield/shield-zone/%d/bot-categorization/categories/%d", c.apiUrl, shieldZoneId, categoryId), bytes.NewBuffer(body))
+	resp, err := c.doRequest(ctx, http.MethodPut, fmt.Sprintf("/shield/shield-zone/%d/bot-categorization/categories/%d", shieldZoneId, categoryId), body)
 	if err != nil {
 		return err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("PUT /shield/shield-zone/%d/bot-categorization/categories/%d: %s", shieldZoneId, categoryId, resp.Status))
 
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
@@ -147,16 +142,12 @@ func (c *Client) pullzoneShieldBotCategorizationUpdateBotAction(ctx context.Cont
 		return err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("PUT /shield/shield-zone/%d/bot-categorization/bots/%d: %s", shieldZoneId, botId, string(body)))
-
-	resp, err := c.doRequest(http.MethodPut, fmt.Sprintf("%s/shield/shield-zone/%d/bot-categorization/bots/%d", c.apiUrl, shieldZoneId, botId), bytes.NewBuffer(body))
+	resp, err := c.doRequest(ctx, http.MethodPut, fmt.Sprintf("/shield/shield-zone/%d/bot-categorization/bots/%d", shieldZoneId, botId), body)
 	if err != nil {
 		return err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("PUT /shield/shield-zone/%d/bot-categorization/bots/%d: %s", shieldZoneId, botId, resp.Status))
 
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)

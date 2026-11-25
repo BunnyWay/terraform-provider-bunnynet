@@ -263,7 +263,7 @@ func (r *PullzoneOptimizerClassResource) Create(ctx context.Context, req resourc
 	pullzoneId := dataTf.PullzoneId.ValueInt64()
 	pzMutex.Lock(pullzoneId)
 	dataApi := r.convertModelToApi(ctx, dataTf)
-	dataApi, err := r.client.CreatePullzoneOptimizerClass(dataApi)
+	dataApi, err := r.client.CreatePullzoneOptimizerClass(ctx, dataApi)
 	pzMutex.Unlock(pullzoneId)
 
 	if err != nil {
@@ -290,7 +290,7 @@ func (r *PullzoneOptimizerClassResource) Read(ctx context.Context, req resource.
 
 	pullzoneId := data.PullzoneId.ValueInt64()
 	pzMutex.Lock(pullzoneId)
-	dataApi, err := r.client.GetPullzoneOptimizerClass(data.PullzoneId.ValueInt64(), data.Name.ValueString())
+	dataApi, err := r.client.GetPullzoneOptimizerClass(ctx, data.PullzoneId.ValueInt64(), data.Name.ValueString())
 	pzMutex.Unlock(pullzoneId)
 
 	if err != nil {
@@ -322,7 +322,7 @@ func (r *PullzoneOptimizerClassResource) Update(ctx context.Context, req resourc
 	pullzoneId := data.PullzoneId.ValueInt64()
 	pzMutex.Lock(pullzoneId)
 	dataApi := r.convertModelToApi(ctx, data)
-	dataApi, err := r.client.UpdatePullzoneOptimizerClass(dataApi)
+	dataApi, err := r.client.UpdatePullzoneOptimizerClass(ctx, dataApi)
 	pzMutex.Unlock(pullzoneId)
 
 	if err != nil {
@@ -348,7 +348,7 @@ func (r *PullzoneOptimizerClassResource) Delete(ctx context.Context, req resourc
 
 	pullzoneId := data.PullzoneId.ValueInt64()
 	pzMutex.Lock(pullzoneId)
-	err := r.client.DeletePullzoneOptimizerClass(pullzoneId, data.Name.ValueString())
+	err := r.client.DeletePullzoneOptimizerClass(ctx, pullzoneId, data.Name.ValueString())
 	pzMutex.Unlock(pullzoneId)
 
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
@@ -369,7 +369,7 @@ func (r *PullzoneOptimizerClassResource) ImportState(ctx context.Context, req re
 		return
 	}
 
-	optimizerClass, err := r.client.GetPullzoneOptimizerClass(pullzoneId, name)
+	optimizerClass, err := r.client.GetPullzoneOptimizerClass(ctx, pullzoneId, name)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error finding Optimizer Image Class", err.Error()))
 		return

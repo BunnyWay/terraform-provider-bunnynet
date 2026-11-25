@@ -13,7 +13,7 @@ func (c *Client) CreateDnsScript(ctx context.Context, data ComputeScript) (Compu
 		return dataResult, err
 	}
 
-	err = c.publishComputeScript(dataResult)
+	err = c.publishComputeScript(ctx, dataResult)
 	if err != nil {
 		return dataResult, err
 	}

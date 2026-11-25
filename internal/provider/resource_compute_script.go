@@ -226,7 +226,7 @@ func (r *ComputeScriptResource) Delete(ctx context.Context, req resource.DeleteR
 		return
 	}
 
-	err := r.client.DeleteComputeScript(data.Id.ValueInt64())
+	err := r.client.DeleteComputeScript(ctx, data.Id.ValueInt64())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting compute script", err.Error()))
 	}

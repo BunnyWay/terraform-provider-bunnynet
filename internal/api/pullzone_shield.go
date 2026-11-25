@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -80,8 +79,8 @@ type PullzoneShieldWafEngineConfig struct {
 	RuleSensitivityExecution   uint8
 }
 
-func (c *Client) GetPullzoneShieldDefaultWafEngineConfig() (PullzoneShieldWafEngineConfig, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/waf/engine-config", c.apiUrl), nil)
+func (c *Client) GetPullzoneShieldDefaultWafEngineConfig(ctx context.Context) (PullzoneShieldWafEngineConfig, error) {
+	resp, err := c.doRequest(ctx, http.MethodGet, "/shield/waf/engine-config", nil)
 	if err != nil {
 		return PullzoneShieldWafEngineConfig{}, err
 	}
@@ -164,8 +163,8 @@ func (c *Client) GetPullzoneShieldDefaultWafEngineConfig() (PullzoneShieldWafEng
 	return config, nil
 }
 
-func (c *Client) GetPullzoneShieldIdByPullzone(pullzoneId int64) (int64, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/get-by-pullzone/%d", c.apiUrl, pullzoneId), nil)
+func (c *Client) GetPullzoneShieldIdByPullzone(ctx context.Context, pullzoneId int64) (int64, error) {
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/get-by-pullzone/%d", pullzoneId), nil)
 	if err != nil {
 		return 0, err
 	}
@@ -208,7 +207,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 
 	// fetch basic config
 	{
-		resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/%d", c.apiUrl, id), nil)
+		resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d", id), nil)
 		if err != nil {
 			return PullzoneShield{}, err
 		}
@@ -242,7 +241,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 
 		utils.Drain(resp.Body) // force drain before the next request
 
-		engineConfigDefaults, err := c.GetPullzoneShieldDefaultWafEngineConfig()
+		engineConfigDefaults, err := c.GetPullzoneShieldDefaultWafEngineConfig(ctx)
 		if err != nil {
 			return PullzoneShield{}, err
 		}
@@ -399,7 +398,7 @@ type fetchBotDetectionResult struct {
 }
 
 func (c *Client) fetchBotDetection(ctx context.Context, shieldZoneId int64) (fetchBotDetectionResult, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/%d/bot-detection", c.apiUrl, shieldZoneId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d/bot-detection", shieldZoneId), nil)
 	if err != nil {
 		return fetchBotDetectionResult{}, err
 	}
@@ -472,7 +471,7 @@ func (c *Client) fetchBotDetection(ctx context.Context, shieldZoneId int64) (fet
 }
 
 func (c *Client) fetchWhitelabelPage(ctx context.Context, shieldZoneId int64, pageType string) (string, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/%d/custom-page/%s", c.apiUrl, shieldZoneId, pageType), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d/custom-page/%s", shieldZoneId, pageType), nil)
 	if err != nil {
 		return "", err
 	}
@@ -512,7 +511,7 @@ type fetchUploadScanningResult struct {
 }
 
 func (c *Client) fetchUploadScanning(ctx context.Context, shieldZoneId int64) (fetchUploadScanningResult, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/shield-zone/%d/upload-scanning", c.apiUrl, shieldZoneId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d/upload-scanning", shieldZoneId), nil)
 	if err != nil {
 		return fetchUploadScanningResult{}, err
 	}
@@ -563,7 +562,7 @@ func (c *Client) fetchUploadScanning(ctx context.Context, shieldZoneId int64) (f
 }
 
 func (c *Client) CreatePullzoneShield(ctx context.Context, data PullzoneShield) (PullzoneShield, error) {
-	id, err := c.GetPullzoneShieldIdByPullzone(data.PullzoneId)
+	id, err := c.GetPullzoneShieldIdByPullzone(ctx, data.PullzoneId)
 	if err == nil {
 		data.Id = id
 		return c.UpdatePullzoneShield(ctx, data)
@@ -602,7 +601,7 @@ func (c *Client) CreatePullzoneShield(ctx context.Context, data PullzoneShield) 
 
 	tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone: %+v", string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/shield/shield-zone", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/shield-zone", body)
 	if err != nil {
 		return PullzoneShield{}, err
 	}
@@ -679,7 +678,7 @@ func (c *Client) UpdatePullzoneShield(ctx context.Context, data PullzoneShield) 
 
 		tflog.Debug(ctx, fmt.Sprintf("PATCH /shield/shield-zone: %+v", string(body)))
 
-		resp, err := c.doRequest(http.MethodPatch, fmt.Sprintf("%s/shield/shield-zone", c.apiUrl), bytes.NewReader(body))
+		resp, err := c.doRequest(ctx, http.MethodPatch, "/shield/shield-zone", body)
 		if err != nil {
 			return PullzoneShield{}, err
 		}
@@ -886,7 +885,7 @@ func (c *Client) UpdatePullzoneShield(ctx context.Context, data PullzoneShield) 
 
 		tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone/%d/bot-detection: %+v", data.Id, string(body)))
 
-		resp, err := c.doRequest(http.MethodPatch, fmt.Sprintf("%s/shield/shield-zone/%d/bot-detection", c.apiUrl, data.Id), bytes.NewReader(body))
+		resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/shield-zone/%d/bot-detection", data.Id), body)
 		if err != nil {
 			return PullzoneShield{}, err
 		}
@@ -944,7 +943,7 @@ func (c *Client) UpdatePullzoneShield(ctx context.Context, data PullzoneShield) 
 
 		tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone/%d/upload-scanning: %+v", data.Id, string(body)))
 
-		resp, err := c.doRequest(http.MethodPatch, fmt.Sprintf("%s/shield/shield-zone/%d/upload-scanning", c.apiUrl, data.Id), bytes.NewReader(body))
+		resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/shield-zone/%d/upload-scanning", data.Id), body)
 		if err != nil {
 			return PullzoneShield{}, err
 		}
@@ -1054,14 +1053,14 @@ func (c *Client) convertPullzoneShieldWafEngineConfigToBody(data PullzoneShield)
 
 func (c *Client) saveWhitelabelPage(ctx context.Context, shieldZoneId int64, pageType string, contents string) error {
 	method := http.MethodDelete
-	var body io.Reader = nil
+	var body []byte
 
 	if contents != "" {
 		method = http.MethodPut
-		body = bytes.NewBufferString(contents)
+		body = []byte(contents)
 	}
 
-	resp, err := c.doRequest(method, fmt.Sprintf("%s/shield/shield-zone/%d/custom-page/%s", c.apiUrl, shieldZoneId, pageType), body)
+	resp, err := c.doRequest(ctx, method, fmt.Sprintf("/shield/shield-zone/%d/custom-page/%s", shieldZoneId, pageType), body)
 	if err != nil {
 		return err
 	}

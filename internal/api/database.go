@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -33,14 +32,12 @@ func (c *Client) GetDatabase(ctx context.Context, id string) (Database, error) {
 		Database Database `json:"db"`
 	}
 
-	resp, err := c.doJWTRequest(http.MethodGet, fmt.Sprintf("%s/edgedb/v2/databases/%s", c.apiUrl, id), nil)
+	resp, err := c.doJWTRequest(ctx, http.MethodGet, fmt.Sprintf("/edgedb/v2/databases/%s", id), nil)
 	if err != nil {
 		return data.Database, err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Info(ctx, fmt.Sprintf("GET /edgedb/v2/databases/%s: %s", id, resp.Status))
 
 	if resp.StatusCode == http.StatusNotFound {
 		return data.Database, ErrNotFound
@@ -75,14 +72,14 @@ func (c *Client) CreateDatabase(ctx context.Context, data Database) (Database, e
 		return Database{}, err
 	}
 
-	resp, err := c.doJWTRequest(http.MethodPost, fmt.Sprintf("%s/edgedb/v2/databases", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doJWTRequest(ctx, http.MethodPost, "/edgedb/v2/databases", body)
 	if err != nil {
 		return Database{}, err
 	}
 
 	defer utils.Drain(resp.Body)
 
-	tflog.Info(ctx, fmt.Sprintf("POST /edgedb/v2/databases: %s", string(body)))
+	tflog.Debug(ctx, fmt.Sprintf("POST /edgedb/v2/databases: %s", string(body)))
 
 	if resp.StatusCode != http.StatusOK {
 		err := extractDatabaseErrorMessage(resp)
@@ -122,9 +119,9 @@ func (c *Client) UpdateDatabase(ctx context.Context, data Database) (Database, e
 		return Database{}, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("PATCH /edgedb/v2/databases/%s: %s", data.Id, string(body)))
+	tflog.Debug(ctx, fmt.Sprintf("PATCH /edgedb/v2/databases/%s: %s", data.Id, string(body)))
 
-	resp, err := c.doJWTRequest(http.MethodPatch, fmt.Sprintf("%s/edgedb/v2/databases/%s", c.apiUrl, data.Id), bytes.NewReader(body))
+	resp, err := c.doJWTRequest(ctx, http.MethodPatch, fmt.Sprintf("/edgedb/v2/databases/%s", data.Id), body)
 	if err != nil {
 		return Database{}, err
 	}
@@ -141,8 +138,8 @@ func (c *Client) UpdateDatabase(ctx context.Context, data Database) (Database, e
 	return c.GetDatabase(ctx, data.Id)
 }
 
-func (c *Client) DeleteDatabase(id string) error {
-	resp, err := c.doJWTRequest(http.MethodDelete, fmt.Sprintf("%s/edgedb/v2/databases/%s", c.apiUrl, id), nil)
+func (c *Client) DeleteDatabase(ctx context.Context, id string) error {
+	resp, err := c.doJWTRequest(ctx, http.MethodDelete, fmt.Sprintf("/edgedb/v2/databases/%s", id), nil)
 	if err != nil {
 		return err
 	}

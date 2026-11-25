@@ -4,7 +4,7 @@
 package api
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,10 +21,10 @@ type ComputeScriptVariable struct {
 	DefaultValue string `json:"DefaultValue"`
 }
 
-func (c *Client) GetComputeScriptVariableByName(scriptId int64, name string) (ComputeScriptVariable, error) {
+func (c *Client) GetComputeScriptVariableByName(ctx context.Context, scriptId int64, name string) (ComputeScriptVariable, error) {
 	var data ComputeScriptVariable
 
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/compute/script/%d", c.apiUrl, scriptId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/compute/script/%d", scriptId), nil)
 	if err != nil {
 		return data, err
 	}
@@ -59,10 +59,10 @@ func (c *Client) GetComputeScriptVariableByName(scriptId int64, name string) (Co
 	return data, errors.New("variable not found")
 }
 
-func (c *Client) GetComputeScriptVariable(scriptId int64, id int64) (ComputeScriptVariable, error) {
+func (c *Client) GetComputeScriptVariable(ctx context.Context, scriptId int64, id int64) (ComputeScriptVariable, error) {
 	var data ComputeScriptVariable
 
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/compute/script/%d/variables/%d", c.apiUrl, scriptId, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/compute/script/%d/variables/%d", scriptId, id), nil)
 	if err != nil {
 		return data, err
 	}
@@ -92,26 +92,26 @@ func (c *Client) GetComputeScriptVariable(scriptId int64, id int64) (ComputeScri
 	return data, nil
 }
 
-func (c *Client) CreateComputeScriptVariable(dataApi ComputeScriptVariable) (ComputeScriptVariable, error) {
+func (c *Client) CreateComputeScriptVariable(ctx context.Context, dataApi ComputeScriptVariable) (ComputeScriptVariable, error) {
 	scriptId := dataApi.ScriptId
 
-	dataApiResult, err := c.createComputeScriptVariable(scriptId, dataApi)
+	dataApiResult, err := c.createComputeScriptVariable(ctx, scriptId, dataApi)
 	if err != nil {
 		return dataApi, err
 	}
 
-	return c.GetComputeScriptVariable(scriptId, dataApiResult.Id)
+	return c.GetComputeScriptVariable(ctx, scriptId, dataApiResult.Id)
 }
 
-func (c *Client) createComputeScriptVariable(scriptId int64, dataApi ComputeScriptVariable) (ComputeScriptVariable, error) {
+func (c *Client) createComputeScriptVariable(ctx context.Context, scriptId int64, dataApi ComputeScriptVariable) (ComputeScriptVariable, error) {
 	var dataApiResult ComputeScriptVariable
 
-	bodyBytes, err := json.Marshal(dataApi)
+	body, err := json.Marshal(dataApi)
 	if err != nil {
 		return dataApiResult, err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/compute/script/%d/variables/add", c.apiUrl, scriptId), bytes.NewReader(bodyBytes))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/compute/script/%d/variables/add", scriptId), body)
 	if err != nil {
 		return dataApiResult, err
 	}
@@ -139,27 +139,27 @@ func (c *Client) createComputeScriptVariable(scriptId int64, dataApi ComputeScri
 	return dataApiResult, nil
 }
 
-func (c *Client) UpdateComputeScriptVariable(dataApi ComputeScriptVariable) (ComputeScriptVariable, error) {
+func (c *Client) UpdateComputeScriptVariable(ctx context.Context, dataApi ComputeScriptVariable) (ComputeScriptVariable, error) {
 	id := dataApi.Id
 	scriptId := dataApi.ScriptId
 
-	err := c.updateComputeScriptVariable(scriptId, id, dataApi)
+	err := c.updateComputeScriptVariable(ctx, scriptId, id, dataApi)
 	if err != nil {
 		return dataApi, err
 	}
 
-	return c.GetComputeScriptVariable(scriptId, id)
+	return c.GetComputeScriptVariable(ctx, scriptId, id)
 }
 
-func (c *Client) updateComputeScriptVariable(scriptId int64, id int64, dataApi ComputeScriptVariable) error {
+func (c *Client) updateComputeScriptVariable(ctx context.Context, scriptId int64, id int64, dataApi ComputeScriptVariable) error {
 	dataApi.Id = 0
-	body, err := json.Marshal(dataApi)
 
+	body, err := json.Marshal(dataApi)
 	if err != nil {
 		return err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/compute/script/%d/variables/%d", c.apiUrl, scriptId, id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/compute/script/%d/variables/%d", scriptId, id), body)
 	if err != nil {
 		return err
 	}
@@ -177,8 +177,8 @@ func (c *Client) updateComputeScriptVariable(scriptId int64, id int64, dataApi C
 	return nil
 }
 
-func (c *Client) DeleteComputeScriptVariable(scriptId int64, id int64) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/compute/script/%d/variables/%d", c.apiUrl, scriptId, id), nil)
+func (c *Client) DeleteComputeScriptVariable(ctx context.Context, scriptId int64, id int64) error {
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/compute/script/%d/variables/%d", scriptId, id), nil)
 	if err != nil {
 		return err
 	}

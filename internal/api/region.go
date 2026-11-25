@@ -4,9 +4,9 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
 	"io"
 	"net/http"
@@ -25,8 +25,8 @@ type Region struct {
 	AllowLatencyRouting bool    `json:"AllowLatencyRouting"`
 }
 
-func (c *Client) GetRegions() ([]Region, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/region", c.apiUrl), nil)
+func (c *Client) GetRegions(ctx context.Context) ([]Region, error) {
+	resp, err := c.doRequest(ctx, http.MethodGet, "/region", nil)
 	if err != nil {
 		return []Region{}, err
 	}
@@ -56,8 +56,8 @@ func (c *Client) GetRegions() ([]Region, error) {
 	return regions, nil
 }
 
-func (c *Client) GetRegion(regionCode string) (Region, error) {
-	regions, err := c.GetRegions()
+func (c *Client) GetRegion(ctx context.Context, regionCode string) (Region, error) {
+	regions, err := c.GetRegions(ctx)
 	if err != nil {
 		return Region{}, err
 	}

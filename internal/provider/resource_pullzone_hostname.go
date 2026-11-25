@@ -185,7 +185,7 @@ func (r *PullzoneHostnameResource) Create(ctx context.Context, req resource.Crea
 	certificate := dataApi.Certificate
 	certificateKey := dataApi.CertificateKey
 
-	dataApi, err := r.client.CreatePullzoneHostname(dataApi)
+	dataApi, err := r.client.CreatePullzoneHostname(ctx, dataApi)
 	if err != nil {
 		possibleErrors := []*regexp.Regexp{
 			regexp.MustCompile(`loadFreeCertificate failed: The domain .* is not pointing to our servers\.`),
@@ -197,7 +197,7 @@ func (r *PullzoneHostnameResource) Create(ctx context.Context, req resource.Crea
 
 		for _, re := range possibleErrors {
 			if re.MatchString(err.Error()) {
-				err2 := r.client.DeletePullzoneHostname(pullzoneId, hostname)
+				err2 := r.client.DeletePullzoneHostname(ctx, pullzoneId, hostname)
 				if err2 != nil {
 					tflog.Error(ctx, fmt.Sprintf("Delete hostname for pullzone %d failed: %s", pullzoneId, err2.Error()))
 					resp.Diagnostics.AddWarning("pullzone_hostname is in a dirty state", "The hostname creation failed, and unfortunately the cleanup did too. You'll have to manually remove the hostname in dash.bunny.net, or import it in terraform to continue.")
@@ -228,7 +228,7 @@ func (r *PullzoneHostnameResource) Read(ctx context.Context, req resource.ReadRe
 		return
 	}
 
-	dataApi, err := r.client.GetPullzoneHostname(data.PullzoneId.ValueInt64(), data.Id.ValueInt64())
+	dataApi, err := r.client.GetPullzoneHostname(ctx, data.PullzoneId.ValueInt64(), data.Id.ValueInt64())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -266,7 +266,7 @@ func (r *PullzoneHostnameResource) Update(ctx context.Context, req resource.Upda
 	}
 	previousDataApi := r.convertModelToApi(ctx, previousData)
 
-	dataApiResult, err := r.client.UpdatePullzoneHostname(dataApi, previousDataApi)
+	dataApiResult, err := r.client.UpdatePullzoneHostname(ctx, dataApi, previousDataApi)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating hostname", err.Error()))
 		return
@@ -301,7 +301,7 @@ func (r *PullzoneHostnameResource) Delete(ctx context.Context, req resource.Dele
 		return
 	}
 
-	err := r.client.DeletePullzoneHostname(data.PullzoneId.ValueInt64(), data.Name.ValueString())
+	err := r.client.DeletePullzoneHostname(ctx, data.PullzoneId.ValueInt64(), data.Name.ValueString())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting hostname", err.Error()))
 	}
@@ -320,7 +320,7 @@ func (r *PullzoneHostnameResource) ImportState(ctx context.Context, req resource
 		return
 	}
 
-	dataApi, err := r.client.GetPullzoneHostnameByName(pullzoneId, hostname)
+	dataApi, err := r.client.GetPullzoneHostnameByName(ctx, pullzoneId, hostname)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error finding hostname", err.Error()))
 		return

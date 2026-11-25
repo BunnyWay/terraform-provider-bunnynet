@@ -4,38 +4,31 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
-	"io"
 	"net/http"
 )
 
 func (c *Client) PullzonePurgeCache(ctx context.Context, id int64, tag string) error {
-	var body io.Reader
-	var bodyBytes []byte
+	var body []byte
 	var err error
 
 	if tag != "" {
-		bodyBytes, err = json.Marshal(map[string]string{
+		body, err = json.Marshal(map[string]string{
 			"CacheTag": tag,
 		})
 
 		if err != nil {
 			return err
 		}
-
-		body = bytes.NewReader(bodyBytes)
-	} else {
-		bodyBytes = []byte("null")
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("POST /pullzone/%d/purgeCache: %s", id, string(bodyBytes)))
+	tflog.Info(ctx, fmt.Sprintf("POST /pullzone/%d/purgeCache: %s", id, string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/pullzone/%d/purgeCache", c.apiUrl, id), body)
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/purgeCache", id), body)
 	if err != nil {
 		return err
 	}

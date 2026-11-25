@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -48,9 +47,7 @@ type PullzoneWafRule struct {
 }
 
 func (c *Client) GetPullzoneWafRule(ctx context.Context, pullzoneId int64, ruleId int64) (PullzoneWafRule, error) {
-	tflog.Info(ctx, fmt.Sprintf("GET /shield/waf/custom-rule/%d", ruleId))
-
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/shield/waf/custom-rule/%d", c.apiUrl, ruleId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/waf/custom-rule/%d", ruleId), nil)
 	if err != nil {
 		return PullzoneWafRule{}, err
 	}
@@ -87,20 +84,21 @@ func (c *Client) GetPullzoneWafRule(ctx context.Context, pullzoneId int64, ruleI
 }
 
 func (c *Client) CreatePullzoneWafRule(ctx context.Context, data PullzoneWafRule) (PullzoneWafRule, error) {
-	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(data.PullzoneId)
+	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, data.PullzoneId)
 	if err != nil {
 		return PullzoneWafRule{}, err
 	}
 
 	data.ShieldZoneId = shieldZoneId
+
 	body, err := json.Marshal(data)
 	if err != nil {
 		return PullzoneWafRule{}, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("POST /shield/waf/custom-rule: %s", string(body)))
+	tflog.Debug(ctx, fmt.Sprintf("POST /shield/waf/custom-rule: %s", string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/shield/waf/custom-rule", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/waf/custom-rule", body)
 	if err != nil {
 		return PullzoneWafRule{}, err
 	}
@@ -138,9 +136,9 @@ func (c *Client) UpdatePullzoneWafRule(ctx context.Context, data PullzoneWafRule
 		return PullzoneWafRule{}, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("PATCH /shield/waf/custom-rule/%d: %s", data.Id, string(body)))
+	tflog.Debug(ctx, fmt.Sprintf("PATCH /shield/waf/custom-rule/%d: %s", data.Id, string(body)))
 
-	resp, err := c.doRequest(http.MethodPatch, fmt.Sprintf("%s/shield/waf/custom-rule/%d", c.apiUrl, data.Id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/waf/custom-rule/%d", data.Id), body)
 	if err != nil {
 		return PullzoneWafRule{}, err
 	}
@@ -173,9 +171,7 @@ func (c *Client) UpdatePullzoneWafRule(ctx context.Context, data PullzoneWafRule
 }
 
 func (c *Client) DeletePullzoneWafRule(ctx context.Context, ruleId int64) error {
-	tflog.Info(ctx, fmt.Sprintf("DELETE /shield/waf/custom-rule/%d", ruleId))
-
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/shield/waf/custom-rule/%d", c.apiUrl, ruleId), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/shield/waf/custom-rule/%d", ruleId), nil)
 	if err != nil {
 		return err
 	}

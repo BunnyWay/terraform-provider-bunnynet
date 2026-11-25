@@ -5,10 +5,12 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -27,8 +29,14 @@ type Client struct {
 	userAgent    string
 }
 
-func (c *Client) doRequest(method string, url string, body io.Reader) (*http.Response, error) {
-	req, err := http.NewRequest(method, url, body)
+func (c *Client) doRequest(ctx context.Context, method string, path string, body []byte) (*http.Response, error) {
+	var bodyReader io.Reader
+	if body != nil {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %+v", method, c.apiUrl+path, body))
+		bodyReader = bytes.NewReader(body)
+	}
+
+	req, err := http.NewRequest(method, c.apiUrl+path, bodyReader)
 	if err != nil {
 		return nil, err
 	}
@@ -40,13 +48,27 @@ func (c *Client) doRequest(method string, url string, body io.Reader) (*http.Res
 		req.Header.Add("Content-Type", "application/json")
 	}
 
-	return httpClient.Do(req)
+	resp, err := httpClient.Do(req)
+
+	if err != nil {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, err))
+	} else {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, resp.Status))
+	}
+
+	return resp, err
 }
 
-func (c *Client) doStreamRequest(library StreamLibrary, method string, suffixUrl string, body io.Reader) (*http.Response, error) {
+func (c *Client) doStreamRequest(ctx context.Context, library StreamLibrary, method string, suffixUrl string, body []byte) (*http.Response, error) {
 	url := fmt.Sprintf("%s/library/%d/%s", c.streamApiUrl, library.Id, suffixUrl)
 
-	req, err := http.NewRequest(method, url, body)
+	var bodyReader io.Reader
+	if body != nil {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %+v", method, url, body))
+		bodyReader = bytes.NewReader(body)
+	}
+
+	req, err := http.NewRequest(method, url, bodyReader)
 	if err != nil {
 		return nil, err
 	}
@@ -58,16 +80,30 @@ func (c *Client) doStreamRequest(library StreamLibrary, method string, suffixUrl
 		req.Header.Add("Content-Type", "application/json")
 	}
 
-	return httpClient.Do(req)
+	resp, err := httpClient.Do(req)
+
+	if err != nil {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, url, err))
+	} else {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, url, resp.Status))
+	}
+
+	return resp, err
 }
 
-func (c *Client) doJWTRequest(method string, url string, body io.Reader) (*http.Response, error) {
-	jwtToken, err := c.getJWTToken()
+func (c *Client) doJWTRequest(ctx context.Context, method string, path string, body []byte) (*http.Response, error) {
+	jwtToken, err := c.getJWTToken(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	req, err := http.NewRequest(method, url, body)
+	var bodyReader io.Reader
+	if body != nil {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %+v", method, c.apiUrl+path, body))
+		bodyReader = bytes.NewReader(body)
+	}
+
+	req, err := http.NewRequest(method, c.apiUrl+path, bodyReader)
 	if err != nil {
 		return nil, err
 	}
@@ -79,15 +115,23 @@ func (c *Client) doJWTRequest(method string, url string, body io.Reader) (*http.
 		req.Header.Add("Content-Type", "application/json")
 	}
 
-	return httpClient.Do(req)
+	resp, err := httpClient.Do(req)
+
+	if err != nil {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, err))
+	} else {
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, resp.Status))
+	}
+
+	return resp, err
 }
 
-func (c *Client) getJWTToken() (string, error) {
+func (c *Client) getJWTToken(ctx context.Context) (string, error) {
 	if len(c.jwtToken) > 0 {
 		return c.jwtToken, nil
 	}
 
-	bodyJson, err := json.Marshal(map[string]string{
+	body, err := json.Marshal(map[string]string{
 		"AccessKey": c.apiKey,
 	})
 
@@ -95,7 +139,7 @@ func (c *Client) getJWTToken() (string, error) {
 		return "", err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, c.apiUrl+"/apikey/exchange", bytes.NewReader(bodyJson))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/apikey/exchange", body)
 	if err != nil {
 		return "", err
 	}

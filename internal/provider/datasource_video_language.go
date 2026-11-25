@@ -91,7 +91,7 @@ func (d *VideoLanguageDataSource) Read(ctx context.Context, req datasource.ReadR
 		return
 	}
 
-	dataApi, err := d.client.GetVideoLanguage(dataTf.Code.ValueString())
+	dataApi, err := d.client.GetVideoLanguage(ctx, dataTf.Code.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to read video languages, got error: %s", err))
 		return

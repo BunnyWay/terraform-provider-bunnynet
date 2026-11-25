@@ -956,7 +956,7 @@ func (r *ComputeContainerAppResource) Delete(ctx context.Context, req resource.D
 		return
 	}
 
-	err := r.client.DeleteComputeContainerApp(data.Id.ValueString())
+	err := r.client.DeleteComputeContainerApp(ctx, data.Id.ValueString())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting container app", err.Error()))
 	}

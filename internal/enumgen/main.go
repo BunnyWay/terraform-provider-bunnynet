@@ -263,7 +263,7 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 			continue
 		}
 
-		var contents string
+		var contents strings.Builder
 		excluded := utils.SliceToSet(v.ExcludedValues)
 
 		if v.WithEnum {
@@ -275,7 +275,7 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 							continue
 						}
 
-						contents += fmt.Sprintf("const %sOpt%s = %0.f\n", v.Variable, s.EnumNames[enumIdx], enumValue)
+						fmt.Fprintf(&contents, "const %sOpt%s = %0.f\n", v.Variable, s.EnumNames[enumIdx], enumValue)
 					}
 
 					if len(s.EnumVarNames) > enumIdx {
@@ -283,18 +283,18 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 							continue
 						}
 
-						contents += fmt.Sprintf("const %sOpt%s = %0.f\n", v.Variable, s.EnumVarNames[enumIdx], enumValue)
+						fmt.Fprintf(&contents, "const %sOpt%s = %0.f\n", v.Variable, s.EnumVarNames[enumIdx], enumValue)
 					}
 				}
 			}
 
-			contents += "\n"
+			contents.WriteString("\n")
 		}
 
 		if v.WithEnum {
-			contents += fmt.Sprintf("var %sMap = %s{\n", v.Variable, v.Type)
+			fmt.Fprintf(&contents, "var %sMap = %s{\n", v.Variable, v.Type)
 		} else {
-			contents += fmt.Sprintf("var %s = %s{\n", v.Variable, v.Type)
+			fmt.Fprintf(&contents, "var %s = %s{\n", v.Variable, v.Type)
 		}
 
 		for enumIdx, enumValue := range s.EnumValues {
@@ -312,9 +312,9 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 					}
 
 					if v.WithEnum {
-						contents += fmt.Sprintf("\t%sOpt%s: \"%s\",\n", v.Variable, s.EnumNames[enumIdx], s.EnumNames[enumIdx])
+						fmt.Fprintf(&contents, "\t%sOpt%s: \"%s\",\n", v.Variable, s.EnumNames[enumIdx], s.EnumNames[enumIdx])
 					} else {
-						contents += fmt.Sprintf("\t%0.f: \"%s\",\n", enumValue, s.EnumNames[enumIdx])
+						fmt.Fprintf(&contents, "\t%0.f: \"%s\",\n", enumValue, s.EnumNames[enumIdx])
 					}
 				}
 
@@ -324,9 +324,9 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 					}
 
 					if v.WithEnum {
-						contents += fmt.Sprintf("\t%sOpt%s: \"%s\",\n", v.Variable, s.EnumVarNames[enumIdx], s.EnumVarNames[enumIdx])
+						fmt.Fprintf(&contents, "\t%sOpt%s: \"%s\",\n", v.Variable, s.EnumVarNames[enumIdx], s.EnumVarNames[enumIdx])
 					} else {
-						contents += fmt.Sprintf("\t%0.f: \"%s\",\n", enumValue, s.EnumVarNames[enumIdx])
+						fmt.Fprintf(&contents, "\t%0.f: \"%s\",\n", enumValue, s.EnumVarNames[enumIdx])
 					}
 				}
 
@@ -337,16 +337,16 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 			case "[]int64":
 				fallthrough
 			case "[]uint64":
-				contents += fmt.Sprintf("\t%d,\n", enumValue)
+				fmt.Fprintf(&contents, "\t%d,\n", enumValue)
 			}
 		}
 
-		contents += "}"
+		contents.WriteString("}")
 
 		result = append(result, GenResult{
 			File:     v.File,
 			Variable: v.Variable,
-			Contents: contents,
+			Contents: contents.String(),
 		})
 	}
 
@@ -427,7 +427,8 @@ func generatePullzoneShield() []GenResult {
 			continue
 		}
 
-		contents := fmt.Sprintf("var %s = %s{\n", variable.Variable, variable.Type)
+		var contents strings.Builder
+		fmt.Fprintf(&contents, "var %s = %s{\n", variable.Variable, variable.Type)
 
 		for _, value := range value.Values {
 			switch variable.Type {
@@ -438,7 +439,7 @@ func generatePullzoneShield() []GenResult {
 			case "map[int8]string":
 				fallthrough
 			case "map[uint8]string":
-				contents += fmt.Sprintf("\t%d: \"%s\",\n", value.Value, value.Name)
+				fmt.Fprintf(&contents, "\t%d: \"%s\",\n", value.Value, value.Name)
 
 			case "[]int8":
 				fallthrough
@@ -447,16 +448,16 @@ func generatePullzoneShield() []GenResult {
 			case "[]int64":
 				fallthrough
 			case "[]uint64":
-				contents += fmt.Sprintf("\t%d,\n", value.Value)
+				fmt.Fprintf(&contents, "\t%d,\n", value.Value)
 			}
 		}
 
-		contents += "}"
+		contents.WriteString("}")
 
 		result = append(result, GenResult{
 			File:     variable.File,
 			Variable: variable.Variable,
-			Contents: contents,
+			Contents: contents.String(),
 		})
 	}
 

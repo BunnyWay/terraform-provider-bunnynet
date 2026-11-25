@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -75,7 +74,7 @@ func (c *Client) CreateDnsRecord(ctx context.Context, data DnsRecord) (DnsRecord
 
 	tflog.Debug(ctx, fmt.Sprintf("PUT /dnszone/%d/records: %+v", dnsZoneId, string(body)))
 
-	resp, err := c.doRequest(http.MethodPut, fmt.Sprintf("%s/dnszone/%d/records", c.apiUrl, dnsZoneId), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPut, fmt.Sprintf("/dnszone/%d/records", dnsZoneId), body)
 	if err != nil {
 		return DnsRecord{}, err
 	}
@@ -120,7 +119,7 @@ func (c *Client) UpdateDnsRecord(ctx context.Context, dataApi DnsRecord) (DnsRec
 
 	tflog.Debug(ctx, fmt.Sprintf("PUT /dnszone/%d/records/%d: %+v", zoneId, id, string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/dnszone/%d/records/%d", c.apiUrl, zoneId, id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/dnszone/%d/records/%d", zoneId, id), body)
 	if err != nil {
 		return DnsRecord{}, err
 	}
@@ -145,14 +144,12 @@ func (c *Client) UpdateDnsRecord(ctx context.Context, dataApi DnsRecord) (DnsRec
 }
 
 func (c *Client) DeleteDnsRecord(ctx context.Context, zoneId int64, id int64) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/dnszone/%d/records/%d", c.apiUrl, zoneId, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/dnszone/%d/records/%d", zoneId, id), nil)
 	if err != nil {
 		return err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("DELETE /dnszone/%d/records/%d: %s", zoneId, id, resp.Status))
 
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound

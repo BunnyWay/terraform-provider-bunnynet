@@ -651,7 +651,7 @@ func (r *PullzoneShieldResource) ImportState(ctx context.Context, req resource.I
 		return
 	}
 
-	id, err := r.client.GetPullzoneShieldIdByPullzone(pullzoneId)
+	id, err := r.client.GetPullzoneShieldIdByPullzone(ctx, pullzoneId)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Could not find pullzone shield", err.Error()))
 		return

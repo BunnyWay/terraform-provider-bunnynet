@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -33,7 +32,7 @@ type StorageZone struct {
 
 func (c *Client) GetStorageZone(ctx context.Context, id int64) (StorageZone, error) {
 	var data StorageZone
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/storagezone/%d", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/storagezone/%d", id), nil)
 	if err != nil {
 		return data, err
 	}
@@ -53,10 +52,7 @@ func (c *Client) GetStorageZone(ctx context.Context, id int64) (StorageZone, err
 		return data, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /storagezone/%d", id), map[string]any{
-		"status":   resp.Status,
-		"response": string(bodyResp),
-	})
+	tflog.Debug(ctx, fmt.Sprintf("GET /storagezone/%d: %+v", id, string(bodyResp)))
 
 	err = json.Unmarshal(bodyResp, &data)
 	if err != nil {
@@ -79,7 +75,7 @@ func (c *Client) CreateStorageZone(ctx context.Context, data StorageZone) (Stora
 		return StorageZone{}, err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/storagezone", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/storagezone", body)
 	if err != nil {
 		return StorageZone{}, err
 	}
@@ -131,7 +127,7 @@ func (c *Client) UpdateStorageZone(ctx context.Context, dataApi StorageZone) (St
 		return StorageZone{}, err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/storagezone/%d", c.apiUrl, id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/storagezone/%d", id), body)
 	if err != nil {
 		return StorageZone{}, err
 	}
@@ -163,7 +159,7 @@ func (c *Client) UpdateStorageZone(ctx context.Context, dataApi StorageZone) (St
 }
 
 func (c *Client) DeleteStorageZone(ctx context.Context, id int64) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/storagezone/%d", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/storagezone/%d", id), nil)
 	if err != nil {
 		return err
 	}

@@ -4,7 +4,7 @@
 package api
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -39,15 +39,15 @@ type StreamVideoChapter struct {
 	End   uint64 `json:"end"`
 }
 
-func (c *Client) GetStreamVideo(libraryId int64, id string) (StreamVideo, error) {
+func (c *Client) GetStreamVideo(ctx context.Context, libraryId int64, id string) (StreamVideo, error) {
 	var data StreamVideo
 
-	library, err := c.GetStreamLibrary(libraryId)
+	library, err := c.GetStreamLibrary(ctx, libraryId)
 	if err != nil {
 		return data, err
 	}
 
-	resp, err := c.doStreamRequest(library, http.MethodGet, fmt.Sprintf("videos/%s", id), nil)
+	resp, err := c.doStreamRequest(ctx, library, http.MethodGet, fmt.Sprintf("videos/%s", id), nil)
 	if err != nil {
 		return data, err
 	}
@@ -75,7 +75,7 @@ func (c *Client) GetStreamVideo(libraryId int64, id string) (StreamVideo, error)
 	return data, nil
 }
 
-func (c *Client) UpdateStreamVideo(dataApi StreamVideo) (StreamVideo, error) {
+func (c *Client) UpdateStreamVideo(ctx context.Context, dataApi StreamVideo) (StreamVideo, error) {
 	id := dataApi.Id
 
 	body, err := json.Marshal(dataApi)
@@ -83,12 +83,12 @@ func (c *Client) UpdateStreamVideo(dataApi StreamVideo) (StreamVideo, error) {
 		return StreamVideo{}, err
 	}
 
-	library, err := c.GetStreamLibrary(dataApi.LibraryId)
+	library, err := c.GetStreamLibrary(ctx, dataApi.LibraryId)
 	if err != nil {
 		return StreamVideo{}, err
 	}
 
-	resp, err := c.doStreamRequest(library, http.MethodPost, fmt.Sprintf("videos/%s", id), bytes.NewReader(body))
+	resp, err := c.doStreamRequest(ctx, library, http.MethodPost, fmt.Sprintf("videos/%s", id), body)
 	if err != nil {
 		return StreamVideo{}, err
 	}
@@ -106,7 +106,7 @@ func (c *Client) UpdateStreamVideo(dataApi StreamVideo) (StreamVideo, error) {
 
 	utils.Drain(resp.Body) // force drain before the next request
 
-	dataApiResult, err := c.GetStreamVideo(dataApi.LibraryId, id)
+	dataApiResult, err := c.GetStreamVideo(ctx, dataApi.LibraryId, id)
 	if err != nil {
 		return dataApiResult, err
 	}
@@ -114,13 +114,13 @@ func (c *Client) UpdateStreamVideo(dataApi StreamVideo) (StreamVideo, error) {
 	return dataApiResult, nil
 }
 
-func (c *Client) DeleteStreamVideo(libraryId int64, id string) error {
-	library, err := c.GetStreamLibrary(libraryId)
+func (c *Client) DeleteStreamVideo(ctx context.Context, libraryId int64, id string) error {
+	library, err := c.GetStreamLibrary(ctx, libraryId)
 	if err != nil {
 		return err
 	}
 
-	resp, err := c.doStreamRequest(library, http.MethodDelete, fmt.Sprintf("videos/%s", id), nil)
+	resp, err := c.doStreamRequest(ctx, library, http.MethodDelete, fmt.Sprintf("videos/%s", id), nil)
 	if err != nil {
 		return err
 	}

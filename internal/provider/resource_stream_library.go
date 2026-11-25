@@ -649,7 +649,7 @@ func (r *StreamLibraryResource) Create(ctx context.Context, req resource.CreateR
 	}
 
 	dataApi := r.convertModelToApi(ctx, dataTf)
-	dataApi, err := r.client.CreateStreamLibrary(dataApi)
+	dataApi, err := r.client.CreateStreamLibrary(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create stream library", err.Error())
 		return
@@ -673,7 +673,7 @@ func (r *StreamLibraryResource) Read(ctx context.Context, req resource.ReadReque
 		return
 	}
 
-	dataApi, err := r.client.GetStreamLibrary(data.Id.ValueInt64())
+	dataApi, err := r.client.GetStreamLibrary(ctx, data.Id.ValueInt64())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -701,7 +701,7 @@ func (r *StreamLibraryResource) Update(ctx context.Context, req resource.UpdateR
 	}
 
 	dataApi := r.convertModelToApi(ctx, data)
-	dataApi, err := r.client.UpdateStreamLibrary(dataApi)
+	dataApi, err := r.client.UpdateStreamLibrary(ctx, dataApi)
 
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating stream library", err.Error()))
@@ -726,7 +726,7 @@ func (r *StreamLibraryResource) Delete(ctx context.Context, req resource.DeleteR
 		return
 	}
 
-	err := r.client.DeleteStreamLibrary(data.Id.ValueInt64())
+	err := r.client.DeleteStreamLibrary(ctx, data.Id.ValueInt64())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting stream library", err.Error()))
 	}
@@ -739,7 +739,7 @@ func (r *StreamLibraryResource) ImportState(ctx context.Context, req resource.Im
 		return
 	}
 
-	dataApi, err := r.client.GetStreamLibrary(id)
+	dataApi, err := r.client.GetStreamLibrary(ctx, id)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error fetching stream library", err.Error()))
 		return
@@ -906,7 +906,7 @@ func (r *StreamLibraryResource) convertApiToModel(dataApi api.StreamLibrary) (St
 				dataTf.OutputCodecs = types.SetValueMust(types.StringType, []attr.Value{})
 			} else {
 				var values []attr.Value
-				for _, codec := range strings.Split(dataApi.OutputCodecs, ",") {
+				for codec := range strings.SplitSeq(dataApi.OutputCodecs, ",") {
 					values = append(values, types.StringValue(codec))
 				}
 

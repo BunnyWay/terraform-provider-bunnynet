@@ -4,6 +4,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -15,12 +16,12 @@ type PullzoneOptimizerClass struct {
 	PullzoneId int64             `json:"-"`
 }
 
-func (c *Client) CreatePullzoneOptimizerClass(data PullzoneOptimizerClass) (PullzoneOptimizerClass, error) {
+func (c *Client) CreatePullzoneOptimizerClass(ctx context.Context, data PullzoneOptimizerClass) (PullzoneOptimizerClass, error) {
 	if data.PullzoneId == 0 {
 		return PullzoneOptimizerClass{}, errors.New("pullzone is required")
 	}
 
-	pullzone, err := c.GetPullzone(data.PullzoneId)
+	pullzone, err := c.GetPullzone(ctx, data.PullzoneId)
 	if err != nil {
 		return PullzoneOptimizerClass{}, err
 	}
@@ -35,7 +36,7 @@ func (c *Client) CreatePullzoneOptimizerClass(data PullzoneOptimizerClass) (Pull
 		return PullzoneOptimizerClass{}, err
 	}
 
-	pullzoneResult, err := c.UpdatePullzoneWithBody(pullzone.Id, body)
+	pullzoneResult, err := c.UpdatePullzoneWithBody(ctx, pullzone.Id, body)
 	if err != nil {
 		return PullzoneOptimizerClass{}, err
 	}
@@ -48,8 +49,8 @@ func (c *Client) CreatePullzoneOptimizerClass(data PullzoneOptimizerClass) (Pull
 	return PullzoneOptimizerClass{}, errors.New("Optimizer Image Class not found")
 }
 
-func (c *Client) GetPullzoneOptimizerClass(pullzoneId int64, name string) (PullzoneOptimizerClass, error) {
-	pullzone, err := c.GetPullzone(pullzoneId)
+func (c *Client) GetPullzoneOptimizerClass(ctx context.Context, pullzoneId int64, name string) (PullzoneOptimizerClass, error) {
+	pullzone, err := c.GetPullzone(ctx, pullzoneId)
 	if err != nil {
 		return PullzoneOptimizerClass{}, err
 	}
@@ -62,8 +63,8 @@ func (c *Client) GetPullzoneOptimizerClass(pullzoneId int64, name string) (Pullz
 	return PullzoneOptimizerClass{}, ErrNotFound
 }
 
-func (c *Client) UpdatePullzoneOptimizerClass(data PullzoneOptimizerClass) (PullzoneOptimizerClass, error) {
-	pullzone, err := c.GetPullzone(data.PullzoneId)
+func (c *Client) UpdatePullzoneOptimizerClass(ctx context.Context, data PullzoneOptimizerClass) (PullzoneOptimizerClass, error) {
+	pullzone, err := c.GetPullzone(ctx, data.PullzoneId)
 	if err != nil {
 		return PullzoneOptimizerClass{}, err
 	}
@@ -80,7 +81,7 @@ func (c *Client) UpdatePullzoneOptimizerClass(data PullzoneOptimizerClass) (Pull
 				return PullzoneOptimizerClass{}, err
 			}
 
-			pullzoneResult, err := c.UpdatePullzoneWithBody(pullzone.Id, body)
+			pullzoneResult, err := c.UpdatePullzoneWithBody(ctx, pullzone.Id, body)
 			if err != nil {
 				return PullzoneOptimizerClass{}, err
 			}
@@ -97,8 +98,8 @@ func (c *Client) UpdatePullzoneOptimizerClass(data PullzoneOptimizerClass) (Pull
 	return PullzoneOptimizerClass{}, errors.New("Optimizer Image Class not found")
 }
 
-func (c *Client) DeletePullzoneOptimizerClass(pullzoneId int64, name string) error {
-	pullzone, err := c.GetPullzone(pullzoneId)
+func (c *Client) DeletePullzoneOptimizerClass(ctx context.Context, pullzoneId int64, name string) error {
+	pullzone, err := c.GetPullzone(ctx, pullzoneId)
 	if err != nil {
 		return err
 	}
@@ -121,7 +122,7 @@ func (c *Client) DeletePullzoneOptimizerClass(pullzoneId int64, name string) err
 		return err
 	}
 
-	_, err = c.UpdatePullzoneWithBody(pullzone.Id, body)
+	_, err = c.UpdatePullzoneWithBody(ctx, pullzone.Id, body)
 
 	return err
 }

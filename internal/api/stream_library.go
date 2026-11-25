@@ -4,7 +4,7 @@
 package api
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -66,9 +66,9 @@ type StreamLibrary struct {
 	OutputCodecs                            string   `json:"OutputCodecs"`
 }
 
-func (c *Client) GetStreamLibrary(id int64) (StreamLibrary, error) {
+func (c *Client) GetStreamLibrary(ctx context.Context, id int64) (StreamLibrary, error) {
 	var data StreamLibrary
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/videolibrary/%d", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/videolibrary/%d", id), nil)
 	if err != nil {
 		return data, err
 	}
@@ -95,7 +95,7 @@ func (c *Client) GetStreamLibrary(id int64) (StreamLibrary, error) {
 
 	utils.Drain(resp.Body) // force drain before the next request
 
-	pullzone, err := c.GetPullzone(data.PullZoneId)
+	pullzone, err := c.GetPullzone(ctx, data.PullZoneId)
 	if err != nil {
 		return data, err
 	}
@@ -105,7 +105,7 @@ func (c *Client) GetStreamLibrary(id int64) (StreamLibrary, error) {
 	return data, nil
 }
 
-func (c *Client) CreateStreamLibrary(data StreamLibrary) (StreamLibrary, error) {
+func (c *Client) CreateStreamLibrary(ctx context.Context, data StreamLibrary) (StreamLibrary, error) {
 	body, err := json.Marshal(map[string]string{
 		"Name": data.Name,
 	})
@@ -114,7 +114,7 @@ func (c *Client) CreateStreamLibrary(data StreamLibrary) (StreamLibrary, error) 
 		return StreamLibrary{}, err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/videolibrary", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/videolibrary", body)
 	if err != nil {
 		return StreamLibrary{}, err
 	}
@@ -144,64 +144,67 @@ func (c *Client) CreateStreamLibrary(data StreamLibrary) (StreamLibrary, error) 
 	utils.Drain(resp.Body) // force drain before the next request
 
 	data.Id = dataApiResult.Id
-	return c.UpdateStreamLibrary(data)
+	return c.UpdateStreamLibrary(ctx, data)
 }
 
-func (c *Client) UpdateStreamLibrary(dataApi StreamLibrary) (StreamLibrary, error) {
+func (c *Client) UpdateStreamLibrary(ctx context.Context, dataApi StreamLibrary) (StreamLibrary, error) {
 	id := dataApi.Id
 
-	body, err := json.Marshal(dataApi)
-	if err != nil {
-		return StreamLibrary{}, err
-	}
-
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/videolibrary/%d", c.apiUrl, id), bytes.NewReader(body))
-	if err != nil {
-		return StreamLibrary{}, err
-	}
-
-	defer utils.Drain(resp.Body)
-
-	if resp.StatusCode != http.StatusOK {
-		err := extractErrorMessage(resp)
+	{
+		body, err := json.Marshal(dataApi)
 		if err != nil {
 			return StreamLibrary{}, err
 		}
 
-		return StreamLibrary{}, errors.New("update stream library failed with " + resp.Status)
-	}
+		resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/videolibrary/%d", id), body)
+		if err != nil {
+			return StreamLibrary{}, err
+		}
 
-	utils.Drain(resp.Body) // force drain before the next request
+		defer utils.Drain(resp.Body)
+
+		if resp.StatusCode != http.StatusOK {
+			err := extractErrorMessage(resp)
+			if err != nil {
+				return StreamLibrary{}, err
+			}
+
+			return StreamLibrary{}, errors.New("update stream library failed with " + resp.Status)
+		}
+
+		utils.Drain(resp.Body) // force drain before the next request
+	}
 
 	// update EnableTokenAuthentication
 	{
 		body, err := json.Marshal(map[string]bool{
 			"EnableTokenAuthentication": dataApi.EnableTokenAuthentication,
 		})
+
 		if err != nil {
 			return StreamLibrary{}, err
 		}
 
-		respToken, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/videolibrary/%d", c.apiUrl, id), bytes.NewReader(body))
+		resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/videolibrary/%d", id), body)
 		if err != nil {
 			return StreamLibrary{}, err
 		}
 
-		defer utils.Drain(respToken.Body)
+		defer utils.Drain(resp.Body)
 
-		if respToken.StatusCode != http.StatusOK {
-			err := extractErrorMessage(respToken)
+		if resp.StatusCode != http.StatusOK {
+			err := extractErrorMessage(resp)
 			if err != nil {
 				return StreamLibrary{}, err
 			}
 
-			return StreamLibrary{}, errors.New("update stream library failed with " + respToken.Status)
+			return StreamLibrary{}, errors.New("update stream library failed with " + resp.Status)
 		}
 
-		utils.Drain(respToken.Body) // force drain before the next request
+		utils.Drain(resp.Body) // force drain before the next request
 	}
 
-	dataApiResult, err := c.GetStreamLibrary(id)
+	dataApiResult, err := c.GetStreamLibrary(ctx, id)
 	if err != nil {
 		return dataApiResult, err
 	}
@@ -211,7 +214,7 @@ func (c *Client) UpdateStreamLibrary(dataApi StreamLibrary) (StreamLibrary, erro
 		diff := utils.SliceDiff(dataApi.AllowedReferrers, dataApiResult.AllowedReferrers)
 		if len(diff) > 0 {
 			for _, hostname := range diff {
-				err = c.streamLibraryRefererAddRemove(id, hostname, "Allowed", "add")
+				err = c.streamLibraryRefererAddRemove(ctx, id, hostname, "Allowed", "add")
 				if err != nil {
 					return dataApiResult, err
 				}
@@ -223,7 +226,7 @@ func (c *Client) UpdateStreamLibrary(dataApi StreamLibrary) (StreamLibrary, erro
 		diff = utils.SliceDiff(dataApiResult.AllowedReferrers, dataApi.AllowedReferrers)
 		if len(diff) > 0 {
 			for _, hostname := range diff {
-				err = c.streamLibraryRefererAddRemove(id, hostname, "Allowed", "remove")
+				err = c.streamLibraryRefererAddRemove(ctx, id, hostname, "Allowed", "remove")
 				if err != nil {
 					return dataApiResult, err
 				}
@@ -237,7 +240,7 @@ func (c *Client) UpdateStreamLibrary(dataApi StreamLibrary) (StreamLibrary, erro
 		diff := utils.SliceDiff(dataApi.BlockedReferrers, dataApiResult.BlockedReferrers)
 		if len(diff) > 0 {
 			for _, hostname := range diff {
-				err = c.streamLibraryRefererAddRemove(id, hostname, "Blocked", "add")
+				err = c.streamLibraryRefererAddRemove(ctx, id, hostname, "Blocked", "add")
 				if err != nil {
 					return dataApiResult, err
 				}
@@ -249,7 +252,7 @@ func (c *Client) UpdateStreamLibrary(dataApi StreamLibrary) (StreamLibrary, erro
 		diff = utils.SliceDiff(dataApiResult.BlockedReferrers, dataApi.BlockedReferrers)
 		if len(diff) > 0 {
 			for _, hostname := range diff {
-				err = c.streamLibraryRefererAddRemove(id, hostname, "Blocked", "remove")
+				err = c.streamLibraryRefererAddRemove(ctx, id, hostname, "Blocked", "remove")
 				if err != nil {
 					return dataApiResult, err
 				}
@@ -260,7 +263,7 @@ func (c *Client) UpdateStreamLibrary(dataApi StreamLibrary) (StreamLibrary, erro
 	}
 
 	if reloadResult {
-		dataApiResult, err = c.GetStreamLibrary(id)
+		dataApiResult, err = c.GetStreamLibrary(ctx, id)
 		if err != nil {
 			return dataApiResult, err
 		}
@@ -269,8 +272,8 @@ func (c *Client) UpdateStreamLibrary(dataApi StreamLibrary) (StreamLibrary, erro
 	return dataApiResult, nil
 }
 
-func (c *Client) DeleteStreamLibrary(id int64) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/videolibrary/%d", c.apiUrl, id), nil)
+func (c *Client) DeleteStreamLibrary(ctx context.Context, id int64) error {
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/videolibrary/%d", id), nil)
 	if err != nil {
 		return err
 	}
@@ -288,7 +291,7 @@ func (c *Client) DeleteStreamLibrary(id int64) error {
 	return nil
 }
 
-func (c *Client) streamLibraryRefererAddRemove(id int64, hostname string, refType string, method string) error {
+func (c *Client) streamLibraryRefererAddRemove(ctx context.Context, id int64, hostname string, refType string, method string) error {
 	body, err := json.Marshal(map[string]string{
 		"Hostname": hostname,
 	})
@@ -297,7 +300,7 @@ func (c *Client) streamLibraryRefererAddRemove(id int64, hostname string, refTyp
 		return err
 	}
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/videolibrary/%d/%s%sReferrer", c.apiUrl, id, method, refType), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/videolibrary/%d/%s%sReferrer", id, method, refType), body)
 	if err != nil {
 		return err
 	}

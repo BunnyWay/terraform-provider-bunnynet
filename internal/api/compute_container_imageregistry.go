@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -47,7 +46,7 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 
 	tflog.Debug(ctx, fmt.Sprintf("POST /mc/registries: %s", string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/mc/registries", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/mc/registries", body)
 	if err != nil {
 		return ComputeContainerImageregistry{}, err
 	}
@@ -86,7 +85,7 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 }
 
 func (c *Client) getAllComputeContainerImageregistries(ctx context.Context) ([]ComputeContainerImageregistry, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/mc/registries", c.apiUrl), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, "/mc/registries", nil)
 	if err != nil {
 		return nil, err
 	}
@@ -183,7 +182,7 @@ func (c *Client) UpdateComputeContainerImageregistry(ctx context.Context, data C
 
 	tflog.Debug(ctx, fmt.Sprintf("PUT /mc/registries/%d: %s", data.Id, string(body)))
 
-	resp, err := c.doRequest(http.MethodPut, fmt.Sprintf("%s/mc/registries/%d", c.apiUrl, data.Id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPut, fmt.Sprintf("/mc/registries/%d", data.Id), body)
 	if err != nil {
 		return ComputeContainerImageregistry{}, err
 	}
@@ -211,8 +210,8 @@ func (c *Client) UpdateComputeContainerImageregistry(ctx context.Context, data C
 	return dataApiResult, nil
 }
 
-func (c *Client) DeleteComputeContainerImageregistry(id int64) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/mc/registries/%d", c.apiUrl, id), nil)
+func (c *Client) DeleteComputeContainerImageregistry(ctx context.Context, id int64) error {
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/mc/registries/%d", id), nil)
 	if err != nil {
 		return err
 	}

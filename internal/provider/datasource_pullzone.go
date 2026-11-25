@@ -131,7 +131,7 @@ func (d *PullzoneDataSource) Read(ctx context.Context, req datasource.ReadReques
 	var err error
 
 	if id > 0 {
-		zone, err = d.client.GetPullzone(id)
+		zone, err = d.client.GetPullzone(ctx, id)
 	} else {
 		zone, err = d.client.GetPullzoneByName(ctx, name)
 	}

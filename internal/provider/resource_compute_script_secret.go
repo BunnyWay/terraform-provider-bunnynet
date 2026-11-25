@@ -120,7 +120,7 @@ func (r *ComputeScriptSecretResource) Create(ctx context.Context, req resource.C
 	}
 
 	value := dataApi.Value
-	dataApi, err = r.client.CreateComputeScriptSecret(dataApi)
+	dataApi, err = r.client.CreateComputeScriptSecret(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create compute script secret", err.Error())
 		return
@@ -146,7 +146,7 @@ func (r *ComputeScriptSecretResource) Read(ctx context.Context, req resource.Rea
 		return
 	}
 
-	dataApi, err := r.client.GetComputeScriptSecretByName(data.Script.ValueInt64(), data.Name.ValueString())
+	dataApi, err := r.client.GetComputeScriptSecretByName(ctx, data.Script.ValueInt64(), data.Name.ValueString())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -176,7 +176,7 @@ func (r *ComputeScriptSecretResource) Update(ctx context.Context, req resource.U
 	}
 
 	dataApi := r.convertModelToApi(ctx, data)
-	dataApi, err := r.client.UpdateComputeScriptSecret(dataApi)
+	dataApi, err := r.client.UpdateComputeScriptSecret(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating compute script secret", err.Error()))
 		return
@@ -201,7 +201,7 @@ func (r *ComputeScriptSecretResource) Delete(ctx context.Context, req resource.D
 		return
 	}
 
-	err := r.client.DeleteComputeScriptSecret(data.Script.ValueInt64(), data.Id.ValueInt64())
+	err := r.client.DeleteComputeScriptSecret(ctx, data.Script.ValueInt64(), data.Id.ValueInt64())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting compute script secret", err.Error()))
 	}
@@ -231,7 +231,7 @@ func (r *ComputeScriptSecretResource) ImportState(ctx context.Context, req resou
 		return
 	}
 
-	dataApi, err := r.client.GetComputeScriptSecretByName(scriptId, name)
+	dataApi, err := r.client.GetComputeScriptSecretByName(ctx, scriptId, name)
 
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error fetching compute script secret", err.Error()))

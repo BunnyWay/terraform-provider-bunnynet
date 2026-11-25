@@ -127,7 +127,7 @@ func (r *ComputeScriptVariableResource) Create(ctx context.Context, req resource
 		return
 	}
 
-	dataApi, err = r.client.CreateComputeScriptVariable(dataApi)
+	dataApi, err = r.client.CreateComputeScriptVariable(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create compute script variable", err.Error())
 		return
@@ -151,7 +151,7 @@ func (r *ComputeScriptVariableResource) Read(ctx context.Context, req resource.R
 		return
 	}
 
-	dataApi, err := r.client.GetComputeScriptVariable(data.Script.ValueInt64(), data.Id.ValueInt64())
+	dataApi, err := r.client.GetComputeScriptVariable(ctx, data.Script.ValueInt64(), data.Id.ValueInt64())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -179,7 +179,7 @@ func (r *ComputeScriptVariableResource) Update(ctx context.Context, req resource
 	}
 
 	dataApi := r.convertModelToApi(ctx, data)
-	dataApi, err := r.client.UpdateComputeScriptVariable(dataApi)
+	dataApi, err := r.client.UpdateComputeScriptVariable(ctx, dataApi)
 
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating compute script variable", err.Error()))
@@ -204,7 +204,7 @@ func (r *ComputeScriptVariableResource) Delete(ctx context.Context, req resource
 		return
 	}
 
-	err := r.client.DeleteComputeScriptVariable(data.Script.ValueInt64(), data.Id.ValueInt64())
+	err := r.client.DeleteComputeScriptVariable(ctx, data.Script.ValueInt64(), data.Id.ValueInt64())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting compute script variable", err.Error()))
 	}
@@ -234,7 +234,7 @@ func (r *ComputeScriptVariableResource) ImportState(ctx context.Context, req res
 		return
 	}
 
-	dataApi, err := r.client.GetComputeScriptVariableByName(scriptId, name)
+	dataApi, err := r.client.GetComputeScriptVariableByName(ctx, scriptId, name)
 
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error fetching compute script variable", err.Error()))

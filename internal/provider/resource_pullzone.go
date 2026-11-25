@@ -1403,7 +1403,7 @@ func (r *PullzoneResource) Create(ctx context.Context, req resource.CreateReques
 
 	dataApi := r.convertModelToApi(ctx, dataTf)
 	pzMutex.Lock(0)
-	dataApi, err := r.client.CreatePullzone(dataApi)
+	dataApi, err := r.client.CreatePullzone(ctx, dataApi)
 	pzMutex.Unlock(0)
 
 	if err != nil {
@@ -1429,7 +1429,7 @@ func (r *PullzoneResource) Read(ctx context.Context, req resource.ReadRequest, r
 		return
 	}
 
-	dataApi, err := r.client.GetPullzone(data.Id.ValueInt64())
+	dataApi, err := r.client.GetPullzone(ctx, data.Id.ValueInt64())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -1498,7 +1498,7 @@ func (r *PullzoneResource) Update(ctx context.Context, req resource.UpdateReques
 	pullzoneId := data.Id.ValueInt64()
 	pzMutex.Lock(pullzoneId)
 	dataApi := r.convertModelToApi(ctx, data)
-	dataApi, err := r.client.UpdatePullzone(dataApi)
+	dataApi, err := r.client.UpdatePullzone(ctx, dataApi)
 	pzMutex.Unlock(pullzoneId)
 
 	if err != nil {
@@ -1524,7 +1524,7 @@ func (r *PullzoneResource) Delete(ctx context.Context, req resource.DeleteReques
 
 	pullzoneId := data.Id.ValueInt64()
 	pzMutex.Lock(pullzoneId)
-	err := r.client.DeletePullzone(pullzoneId)
+	err := r.client.DeletePullzone(ctx, pullzoneId)
 	pzMutex.Unlock(pullzoneId)
 
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
@@ -1539,7 +1539,7 @@ func (r *PullzoneResource) ImportState(ctx context.Context, req resource.ImportS
 		return
 	}
 
-	dataApi, err := r.client.GetPullzone(id)
+	dataApi, err := r.client.GetPullzone(ctx, id)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error fetching pullzone", err.Error()))
 		return

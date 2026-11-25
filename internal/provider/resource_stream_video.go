@@ -162,7 +162,7 @@ func (r *StreamVideoResource) Read(ctx context.Context, req resource.ReadRequest
 		return
 	}
 
-	dataApi, err := r.client.GetStreamVideo(data.Library.ValueInt64(), data.Id.ValueString())
+	dataApi, err := r.client.GetStreamVideo(ctx, data.Library.ValueInt64(), data.Id.ValueString())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -195,7 +195,7 @@ func (r *StreamVideoResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	dataApi, err = r.client.UpdateStreamVideo(dataApi)
+	dataApi, err = r.client.UpdateStreamVideo(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating stream video", err.Error()))
 		return
@@ -233,7 +233,7 @@ func (r *StreamVideoResource) Delete(ctx context.Context, req resource.DeleteReq
 		return
 	}
 
-	err := r.client.DeleteStreamVideo(data.Library.ValueInt64(), data.Id.ValueString())
+	err := r.client.DeleteStreamVideo(ctx, data.Library.ValueInt64(), data.Id.ValueString())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting stream video", err.Error()))
 	}
@@ -252,7 +252,7 @@ func (r *StreamVideoResource) ImportState(ctx context.Context, req resource.Impo
 		return
 	}
 
-	dataApi, err := r.client.GetStreamVideo(libraryId, guid)
+	dataApi, err := r.client.GetStreamVideo(ctx, libraryId, guid)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error fetching stream video", err.Error()))
 		return

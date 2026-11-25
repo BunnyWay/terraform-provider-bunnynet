@@ -118,7 +118,7 @@ func (r *DnsScriptVariableResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
-	dataApi, err = r.client.CreateComputeScriptVariable(dataApi)
+	dataApi, err = r.client.CreateComputeScriptVariable(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create DNS script variable", err.Error())
 		return
@@ -142,7 +142,7 @@ func (r *DnsScriptVariableResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 
-	dataApi, err := r.client.GetComputeScriptVariable(data.Script.ValueInt64(), data.Id.ValueInt64())
+	dataApi, err := r.client.GetComputeScriptVariable(ctx, data.Script.ValueInt64(), data.Id.ValueInt64())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -170,7 +170,7 @@ func (r *DnsScriptVariableResource) Update(ctx context.Context, req resource.Upd
 	}
 
 	dataApi := r.convertModelToApi(ctx, data)
-	dataApi, err := r.client.UpdateComputeScriptVariable(dataApi)
+	dataApi, err := r.client.UpdateComputeScriptVariable(ctx, dataApi)
 
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating DNS script variable", err.Error()))
@@ -195,7 +195,7 @@ func (r *DnsScriptVariableResource) Delete(ctx context.Context, req resource.Del
 		return
 	}
 
-	err := r.client.DeleteComputeScriptVariable(data.Script.ValueInt64(), data.Id.ValueInt64())
+	err := r.client.DeleteComputeScriptVariable(ctx, data.Script.ValueInt64(), data.Id.ValueInt64())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting DNS script variable", err.Error()))
 	}
@@ -225,7 +225,7 @@ func (r *DnsScriptVariableResource) ImportState(ctx context.Context, req resourc
 		return
 	}
 
-	dataApi, err := r.client.GetComputeScriptVariableByName(scriptId, name)
+	dataApi, err := r.client.GetComputeScriptVariableByName(ctx, scriptId, name)
 
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error fetching DNS script variable", err.Error()))

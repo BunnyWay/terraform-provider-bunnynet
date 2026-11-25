@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -57,7 +56,7 @@ func (c *Client) CreatePullzoneEdgerule(ctx context.Context, data PullzoneEdgeru
 
 	tflog.Debug(ctx, fmt.Sprintf("POST /pullzone/%d/edgerules/addOrUpdate: %+v", data.PullzoneId, string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/pullzone/%d/edgerules/addOrUpdate", c.apiUrl, data.PullzoneId), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/edgerules/addOrUpdate", data.PullzoneId), body)
 	if err != nil {
 		return PullzoneEdgerule{}, err
 	}
@@ -89,8 +88,8 @@ func (c *Client) CreatePullzoneEdgerule(ctx context.Context, data PullzoneEdgeru
 	return dataApiResult, nil
 }
 
-func (c *Client) GetPullzoneEdgerule(pullzoneId int64, guid string) (PullzoneEdgerule, error) {
-	pullzone, err := c.GetPullzone(pullzoneId)
+func (c *Client) GetPullzoneEdgerule(ctx context.Context, pullzoneId int64, guid string) (PullzoneEdgerule, error) {
+	pullzone, err := c.GetPullzone(ctx, pullzoneId)
 	if err != nil {
 		return PullzoneEdgerule{}, err
 	}
@@ -105,8 +104,8 @@ func (c *Client) GetPullzoneEdgerule(pullzoneId int64, guid string) (PullzoneEdg
 	return PullzoneEdgerule{}, ErrNotFound
 }
 
-func (c *Client) DeletePullzoneEdgerule(pullzoneId int64, guid string) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/pullzone/%d/edgerules/%s", c.apiUrl, pullzoneId, guid), nil)
+func (c *Client) DeletePullzoneEdgerule(ctx context.Context, pullzoneId int64, guid string) error {
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/pullzone/%d/edgerules/%s", pullzoneId, guid), nil)
 	if err != nil {
 		return err
 	}

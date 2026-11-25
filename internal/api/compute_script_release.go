@@ -4,6 +4,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,10 +20,10 @@ type ComputeScriptRelease struct {
 	Code string `json:"Code"`
 }
 
-func (c *Client) GetComputeScriptActiveRelease(scriptId int64) (ComputeScriptRelease, error) {
+func (c *Client) GetComputeScriptActiveRelease(ctx context.Context, scriptId int64) (ComputeScriptRelease, error) {
 	var response ComputeScriptRelease
 
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/compute/script/%d/releases/active", c.apiUrl, scriptId), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/compute/script/%d/releases/active", scriptId), nil)
 	if err != nil {
 		return response, err
 	}

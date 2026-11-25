@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -28,14 +27,12 @@ type AccountSubuser struct {
 func (c *Client) GetAccountSubuser(ctx context.Context, id string) (AccountSubuser, error) {
 	var data AccountSubuser
 
-	resp, err := c.doJWTRequest(http.MethodGet, fmt.Sprintf("%s/team/member/%s", c.apiUrl, id), nil)
+	resp, err := c.doJWTRequest(ctx, http.MethodGet, fmt.Sprintf("/team/member/%s", id), nil)
 	if err != nil {
 		return data, err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Info(ctx, fmt.Sprintf("GET /team/member/%s: %s", id, resp.Status))
 
 	if resp.StatusCode == http.StatusNotFound {
 		return data, ErrNotFound
@@ -50,7 +47,7 @@ func (c *Client) GetAccountSubuser(ctx context.Context, id string) (AccountSubus
 		return data, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("GET /team/member/%s: %s", id, string(bodyResp)))
+	tflog.Debug(ctx, fmt.Sprintf("GET /team/member/%s: %s", id, string(bodyResp)))
 
 	err = json.Unmarshal(bodyResp, &data)
 	if err != nil {
@@ -70,14 +67,12 @@ func (c *Client) GetAccountSubuserByEmail(ctx context.Context, email string) (Ac
 		HasMoreItems bool
 	}
 
-	resp, err := c.doJWTRequest(http.MethodGet, fmt.Sprintf("%s/team/member", c.apiUrl), nil)
+	resp, err := c.doJWTRequest(ctx, http.MethodGet, "/team/member", nil)
 	if err != nil {
 		return AccountSubuser{}, err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Info(ctx, fmt.Sprintf("GET /team/member: %s", resp.Status))
 
 	if resp.StatusCode == http.StatusNotFound {
 		return AccountSubuser{}, ErrNotFound
@@ -109,19 +104,16 @@ func (c *Client) GetAccountSubuserByEmail(ctx context.Context, email string) (Ac
 
 func (c *Client) CreateAccountSubuser(ctx context.Context, data AccountSubuser) (AccountSubuser, error) {
 	body, err := json.Marshal(data)
-
 	if err != nil {
 		return AccountSubuser{}, err
 	}
 
-	resp, err := c.doJWTRequest(http.MethodPost, fmt.Sprintf("%s/team/member", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doJWTRequest(ctx, http.MethodPost, "/team/member", body)
 	if err != nil {
 		return AccountSubuser{}, err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Info(ctx, fmt.Sprintf("POST /team/member: %s", string(body)))
 
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
@@ -152,14 +144,13 @@ func (c *Client) UpdateAccountSubuser(ctx context.Context, data AccountSubuser) 
 	accountSubuserCleanupPermissions(&data)
 	id := data.Id
 	data.Id = ""
+
 	body, err := json.Marshal(data)
 	if err != nil {
 		return AccountSubuser{}, err
 	}
 
-	tflog.Info(ctx, fmt.Sprintf("POST /team/member/%s: %s", id, string(body)))
-
-	resp, err := c.doJWTRequest(http.MethodPost, fmt.Sprintf("%s/team/member/%s", c.apiUrl, id), bytes.NewReader(body))
+	resp, err := c.doJWTRequest(ctx, http.MethodPost, fmt.Sprintf("/team/member/%s", id), body)
 	if err != nil {
 		return AccountSubuser{}, err
 	}
@@ -181,7 +172,7 @@ func (c *Client) UpdateAccountSubuser(ctx context.Context, data AccountSubuser) 
 }
 
 func (c *Client) DeleteAccountSubuser(ctx context.Context, id string) error {
-	resp, err := c.doJWTRequest(http.MethodDelete, fmt.Sprintf("%s/team/member/%s", c.apiUrl, id), nil)
+	resp, err := c.doJWTRequest(ctx, http.MethodDelete, fmt.Sprintf("/team/member/%s", id), nil)
 	if err != nil {
 		return err
 	}

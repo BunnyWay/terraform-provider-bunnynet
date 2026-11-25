@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -203,7 +202,7 @@ type ComputeContainerApp struct {
 }
 
 func (c *Client) GetComputeContainerApp(ctx context.Context, id string) (ComputeContainerApp, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/mc/apps/%s", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/mc/apps/%s", id), nil)
 	if err != nil {
 		return ComputeContainerApp{}, err
 	}
@@ -285,16 +284,16 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 	}
 
 	method := http.MethodPost
-	url := fmt.Sprintf("%s/mc/apps", c.apiUrl)
+	url := "/mc/apps"
 
 	if data.Id != "" {
 		method = http.MethodPut
-		url = fmt.Sprintf("%s/mc/apps/%s", c.apiUrl, data.Id)
+		url = fmt.Sprintf("/mc/apps/%s", data.Id)
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, url, string(body)))
 
-	resp, err := c.doRequest(method, url, bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, method, url, body)
 	if err != nil {
 		return ComputeContainerApp{}, err
 	}
@@ -392,8 +391,8 @@ func convertEndpointToSaveRequest(e ComputeContainerAppContainerEndpoint) (compu
 	return endpoint, errors.New("Invalid endpoint type: " + e.Type)
 }
 
-func (c *Client) DeleteComputeContainerApp(id string) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/mc/apps/%s", c.apiUrl, id), nil)
+func (c *Client) DeleteComputeContainerApp(ctx context.Context, id string) error {
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/mc/apps/%s", id), nil)
 	if err != nil {
 		return err
 	}

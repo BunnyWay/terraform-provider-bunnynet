@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -60,7 +59,7 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 	}
 
 	var data DnsZone
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/dnszone/%d", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/dnszone/%d", id), nil)
 	if err != nil {
 		return data, err
 	}
@@ -107,7 +106,7 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 
 func (c *Client) GetDnsZoneByDomain(ctx context.Context, domain string) (DnsZone, error) {
 	var data DnsZone
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/dnszone", c.apiUrl), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, "/dnszone", nil)
 	if err != nil {
 		return data, err
 	}
@@ -156,13 +155,14 @@ func (c *Client) CreateDnsZone(ctx context.Context, data DnsZone) (DnsZone, erro
 	body, err := json.Marshal(map[string]string{
 		"Domain": data.Domain,
 	})
+
 	if err != nil {
 		return DnsZone{}, err
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("POST /dnszone: %+v", string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/dnszone", c.apiUrl), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, "/dnszone", body)
 	if err != nil {
 		return DnsZone{}, err
 	}
@@ -223,7 +223,7 @@ func (c *Client) UpdateDnsZone(ctx context.Context, dataApi DnsZone) (DnsZone, e
 
 	tflog.Debug(ctx, fmt.Sprintf("POST /dnszone/%d: %+v", id, string(body)))
 
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/dnszone/%d", c.apiUrl, id), bytes.NewReader(body))
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/dnszone/%d", id), body)
 	if err != nil {
 		return DnsZone{}, err
 	}
@@ -268,14 +268,12 @@ func (c *Client) DeleteDnsZone(ctx context.Context, id int64) error {
 		dnsCache.Delete(id)
 	}
 
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/dnszone/%d", c.apiUrl, id), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/dnszone/%d", id), nil)
 	if err != nil {
 		return err
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("DELETE /dnszone/%d: %s", id, resp.Status))
 
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound
@@ -289,7 +287,7 @@ func (c *Client) DeleteDnsZone(ctx context.Context, id int64) error {
 }
 
 func (c *Client) postDnssec(ctx context.Context, zoneId int64) (dnssecInfo, error) {
-	resp, err := c.doRequest(http.MethodPost, fmt.Sprintf("%s/dnszone/%d/dnssec", c.apiUrl, zoneId), nil)
+	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/dnszone/%d/dnssec", zoneId), nil)
 	if err != nil {
 		return dnssecInfo{}, err
 	}
@@ -318,7 +316,7 @@ func (c *Client) postDnssec(ctx context.Context, zoneId int64) (dnssecInfo, erro
 }
 
 func (c *Client) deleteDnssec(ctx context.Context, zoneId int64) error {
-	resp, err := c.doRequest(http.MethodDelete, fmt.Sprintf("%s/dnszone/%d/dnssec", c.apiUrl, zoneId), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/dnszone/%d/dnssec", zoneId), nil)
 	if err != nil {
 		return err
 	}

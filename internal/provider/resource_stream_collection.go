@@ -103,7 +103,7 @@ func (r *StreamCollectionResource) Create(ctx context.Context, req resource.Crea
 	}
 
 	dataApi := r.convertModelToApi(ctx, dataTf)
-	dataApi, err := r.client.CreateStreamCollection(dataApi)
+	dataApi, err := r.client.CreateStreamCollection(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create stream collection", err.Error())
 		return
@@ -127,7 +127,7 @@ func (r *StreamCollectionResource) Read(ctx context.Context, req resource.ReadRe
 		return
 	}
 
-	dataApi, err := r.client.GetStreamCollection(data.Library.ValueInt64(), data.Id.ValueString())
+	dataApi, err := r.client.GetStreamCollection(ctx, data.Library.ValueInt64(), data.Id.ValueString())
 	if err != nil {
 		if errors.Is(err, api.ErrNotFound) {
 			resp.State.RemoveResource(ctx)
@@ -155,7 +155,7 @@ func (r *StreamCollectionResource) Update(ctx context.Context, req resource.Upda
 	}
 
 	dataApi := r.convertModelToApi(ctx, data)
-	dataApi, err := r.client.UpdateStreamCollection(dataApi)
+	dataApi, err := r.client.UpdateStreamCollection(ctx, dataApi)
 
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating stream collection", err.Error()))
@@ -180,7 +180,7 @@ func (r *StreamCollectionResource) Delete(ctx context.Context, req resource.Dele
 		return
 	}
 
-	err := r.client.DeleteStreamCollection(data.Library.ValueInt64(), data.Id.ValueString())
+	err := r.client.DeleteStreamCollection(ctx, data.Library.ValueInt64(), data.Id.ValueString())
 	if err != nil && !errors.Is(err, api.ErrNotFound) {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error deleting stream collection", err.Error()))
 	}
@@ -199,7 +199,7 @@ func (r *StreamCollectionResource) ImportState(ctx context.Context, req resource
 		return
 	}
 
-	dataApi, err := r.client.GetStreamCollection(libraryId, guid)
+	dataApi, err := r.client.GetStreamCollection(ctx, libraryId, guid)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error fetching stream collection", err.Error()))
 		return

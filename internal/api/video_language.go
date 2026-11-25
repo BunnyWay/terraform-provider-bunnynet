@@ -4,9 +4,9 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
 	"io"
 	"net/http"
@@ -20,8 +20,8 @@ type VideoLanguage struct {
 	TranscribingAccuracy     int64  `json:"TranscribingAccuracy"`
 }
 
-func (c *Client) GetVideoLanguage(code string) (VideoLanguage, error) {
-	languages, err := c.GetVideoLanguages()
+func (c *Client) GetVideoLanguage(ctx context.Context, code string) (VideoLanguage, error) {
+	languages, err := c.GetVideoLanguages(ctx)
 	if err != nil {
 		return VideoLanguage{}, err
 	}
@@ -35,8 +35,8 @@ func (c *Client) GetVideoLanguage(code string) (VideoLanguage, error) {
 	return VideoLanguage{}, errors.New("language not found")
 }
 
-func (c *Client) GetVideoLanguages() ([]VideoLanguage, error) {
-	resp, err := c.doRequest(http.MethodGet, fmt.Sprintf("%s/videolibrary/languages", c.apiUrl), nil)
+func (c *Client) GetVideoLanguages(ctx context.Context) ([]VideoLanguage, error) {
+	resp, err := c.doRequest(ctx, http.MethodGet, "/videolibrary/languages", nil)
 	if err != nil {
 		return []VideoLanguage{}, err
 	}
