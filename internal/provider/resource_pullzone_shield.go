@@ -571,7 +571,7 @@ func (r *PullzoneShieldResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created shield for pullzone %d", dataTf.PullzoneId.ValueInt64()))
+	tflog.Info(ctx, fmt.Sprintf("created shield for pullzone %d", dataTf.PullzoneId.ValueInt64()))
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

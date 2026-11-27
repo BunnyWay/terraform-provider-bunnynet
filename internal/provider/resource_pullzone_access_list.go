@@ -158,7 +158,7 @@ func (r *PullzoneAccessListResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created access list for pullzone %d", dataTf.Pullzone.ValueInt64()))
+	tflog.Info(ctx, fmt.Sprintf("created access list for pullzone %d", dataTf.Pullzone.ValueInt64()))
 	dataTf, diags := r.convertApiToModel(ctx, dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

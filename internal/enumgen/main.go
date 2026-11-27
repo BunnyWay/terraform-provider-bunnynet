@@ -232,7 +232,7 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 		panic(resp.Status)
 	}
 
-	body, err := io.ReadAll(resp.Body)
+	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
 		panic(err)
 	}
@@ -250,7 +250,7 @@ func generateFromOpenApiSchema(refUrl string, variableMap []openapiVariable) []G
 		} `json:"components"`
 	}
 
-	err = json.Unmarshal(body, &schema)
+	err = json.Unmarshal(bodyResp, &schema)
 	if err != nil {
 		panic(err)
 	}

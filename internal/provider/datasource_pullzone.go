@@ -127,15 +127,17 @@ func (d *PullzoneDataSource) Read(ctx context.Context, req datasource.ReadReques
 		return
 	}
 
-	var zone api.Pullzone
-	var err error
+	if id == 0 {
+		pzId, err := d.client.GetPullzoneIdByName(ctx, name)
+		if err != nil {
+			resp.Diagnostics.AddError("Could not fetch pullzone", err.Error())
+			return
+		}
 
-	if id > 0 {
-		zone, err = d.client.GetPullzone(ctx, id)
-	} else {
-		zone, err = d.client.GetPullzoneByName(ctx, name)
+		id = pzId
 	}
 
+	zone, err := d.client.GetPullzone(ctx, id)
 	if err != nil {
 		resp.Diagnostics.AddError("Could not fetch pullzone", err.Error())
 		return

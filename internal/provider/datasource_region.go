@@ -128,6 +128,6 @@ func (d *RegionDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	data.Longitude = types.Float64Value(region.Longitude)
 	data.AllowLatencyRouting = types.BoolValue(region.AllowLatencyRouting)
 
-	tflog.Trace(ctx, "read region "+region.RegionCode)
+	tflog.Info(ctx, "read region "+region.RegionCode)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

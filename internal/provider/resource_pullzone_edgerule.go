@@ -243,7 +243,7 @@ func (r *PullzoneEdgeruleResource) Create(ctx context.Context, req resource.Crea
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created edgerule for pullzone %d", dataApi.PullzoneId))
+	tflog.Info(ctx, fmt.Sprintf("created edgerule for pullzone %d", dataApi.PullzoneId))
 	dataTf, diags := r.convertApiToModel(dataApi, !dataTf.Action.IsNull())
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

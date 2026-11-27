@@ -14,18 +14,18 @@ var ErrNotFound = errors.New("resource not found")
 var ErrShieldPlanChangeBlocked = errors.New("The Shield Plan cannot be changed, using features not available in the new plan.")
 var ErrShieldWafLimitReached = errors.New("The limit for Custom WAF Rules was reached.")
 
-func extractErrorMessage(response *http.Response) error {
-	bodyBytes, err := io.ReadAll(response.Body)
+func extractErrorMessage(resp *http.Response) error {
+	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil
 	}
 
-	_ = response.Body.Close() // @TODO check if still needed
+	_ = resp.Body.Close() // @TODO check if still needed
 	var responseObj struct {
 		Message string `json:"Message"`
 	}
 
-	err = json.Unmarshal(bodyBytes, &responseObj)
+	err = json.Unmarshal(bodyResp, &responseObj)
 	if err != nil {
 		return nil
 	}
@@ -33,18 +33,18 @@ func extractErrorMessage(response *http.Response) error {
 	return errors.New(responseObj.Message)
 }
 
-func extractDatabaseErrorMessage(response *http.Response) error {
-	bodyBytes, err := io.ReadAll(response.Body)
+func extractDatabaseErrorMessage(resp *http.Response) error {
+	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil
 	}
 
-	_ = response.Body.Close() // @TODO check if still needed
+	_ = resp.Body.Close() // @TODO check if still needed
 	var responseObj struct {
 		Message string `json:"error"`
 	}
 
-	err = json.Unmarshal(bodyBytes, &responseObj)
+	err = json.Unmarshal(bodyResp, &responseObj)
 	if err != nil {
 		return nil
 	}
@@ -52,20 +52,20 @@ func extractDatabaseErrorMessage(response *http.Response) error {
 	return errors.New(responseObj.Message)
 }
 
-func extractMCErrorMessage(response *http.Response) error {
-	bodyBytes, err := io.ReadAll(response.Body)
+func extractMCErrorMessage(resp *http.Response) error {
+	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil
 	}
 
-	_ = response.Body.Close() // @TODO check if still needed
+	_ = resp.Body.Close() // @TODO check if still needed
 
 	{
 		var responseObj []struct {
 			Message string `json:"message"`
 		}
 
-		err = json.Unmarshal(bodyBytes, &responseObj)
+		err = json.Unmarshal(bodyResp, &responseObj)
 		if err == nil {
 			if len(responseObj) == 0 {
 				return nil
@@ -80,14 +80,14 @@ func extractMCErrorMessage(response *http.Response) error {
 			Detail string `json:"detail"`
 		}
 
-		err = json.Unmarshal(bodyBytes, &responseObj)
+		err = json.Unmarshal(bodyResp, &responseObj)
 		if err == nil && len(responseObj.Detail) > 0 {
 			return errors.New(responseObj.Detail)
 		}
 	}
 
 	var responseMessage string
-	err = json.Unmarshal(bodyBytes, &responseMessage)
+	err = json.Unmarshal(bodyResp, &responseMessage)
 	if err != nil {
 		return nil
 	}
@@ -95,13 +95,13 @@ func extractMCErrorMessage(response *http.Response) error {
 	return errors.New(responseMessage)
 }
 
-func extractShieldErrorMessage(response *http.Response) error {
-	bodyBytes, err := io.ReadAll(response.Body)
+func extractShieldErrorMessage(resp *http.Response) error {
+	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil
 	}
 
-	_ = response.Body.Close() // @TODO check if still needed
+	_ = resp.Body.Close() // @TODO check if still needed
 	var responseObj struct {
 		Error struct {
 			Message  string `json:"message"`
@@ -114,7 +114,7 @@ func extractShieldErrorMessage(response *http.Response) error {
 		ErrorKey string `json:"errorKey"`
 	}
 
-	err = json.Unmarshal(bodyBytes, &responseObj)
+	err = json.Unmarshal(bodyResp, &responseObj)
 	if err != nil {
 		return nil
 	}

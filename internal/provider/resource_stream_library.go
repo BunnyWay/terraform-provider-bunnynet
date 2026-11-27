@@ -655,7 +655,7 @@ func (r *StreamLibraryResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
-	tflog.Trace(ctx, "created video library "+dataApi.Name)
+	tflog.Info(ctx, "created video library "+dataApi.Name)
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
@@ -708,7 +708,7 @@ func (r *StreamLibraryResource) Update(ctx context.Context, req resource.UpdateR
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("updated video library %d", dataApi.Id))
+	tflog.Info(ctx, fmt.Sprintf("updated video library %d", dataApi.Id))
 
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {

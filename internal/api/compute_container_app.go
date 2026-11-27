@@ -309,7 +309,7 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 		return ComputeContainerApp{}, errors.New(resp.Status)
 	}
 
-	bodyStr, err := io.ReadAll(resp.Body)
+	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return ComputeContainerApp{}, err
 	}
@@ -320,7 +320,7 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 		Id string `json:"id"`
 	}
 
-	err = json.Unmarshal(bodyStr, &result)
+	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
 		return ComputeContainerApp{}, err
 	}

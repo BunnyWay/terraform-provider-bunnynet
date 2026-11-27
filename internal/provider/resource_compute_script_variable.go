@@ -133,7 +133,7 @@ func (r *ComputeScriptVariableResource) Create(ctx context.Context, req resource
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created compute script variable %d", dataApi.Id))
+	tflog.Info(ctx, fmt.Sprintf("created compute script variable %d", dataApi.Id))
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
@@ -186,7 +186,7 @@ func (r *ComputeScriptVariableResource) Update(ctx context.Context, req resource
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("updated compute script variable %d", dataApi.Id))
+	tflog.Info(ctx, fmt.Sprintf("updated compute script variable %d", dataApi.Id))
 
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {

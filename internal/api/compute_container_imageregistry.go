@@ -54,12 +54,12 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusCreated {
-		bodyResp, err := io.ReadAll(resp.Body)
+		err = extractMCErrorMessage(resp)
 		if err != nil {
 			return ComputeContainerImageregistry{}, err
 		}
 
-		return ComputeContainerImageregistry{}, errors.New(string(bodyResp))
+		return ComputeContainerImageregistry{}, errors.New(resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -93,6 +93,10 @@ func (c *Client) getAllComputeContainerImageregistries(ctx context.Context) ([]C
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
+		err = extractMCErrorMessage(resp)
+		if err != nil {
+			return nil, err
+		}
 		return nil, errors.New(resp.Status)
 	}
 
@@ -223,6 +227,10 @@ func (c *Client) DeleteComputeContainerImageregistry(ctx context.Context, id int
 	}
 
 	if resp.StatusCode != http.StatusOK {
+		err = extractMCErrorMessage(resp)
+		if err != nil {
+			return err
+		}
 		return errors.New(resp.Status)
 	}
 

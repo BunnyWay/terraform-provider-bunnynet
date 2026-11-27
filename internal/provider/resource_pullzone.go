@@ -1411,7 +1411,7 @@ func (r *PullzoneResource) Create(ctx context.Context, req resource.CreateReques
 		return
 	}
 
-	tflog.Trace(ctx, "created pullzone "+dataApi.Name)
+	tflog.Info(ctx, "created pullzone "+dataApi.Name)
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

@@ -883,7 +883,7 @@ func (r *ComputeContainerAppResource) Create(ctx context.Context, req resource.C
 		return
 	}
 
-	tflog.Trace(ctx, "created container app "+dataApi.Name)
+	tflog.Info(ctx, "created container app "+dataApi.Name)
 	dataTf, diags = r.convertApiToModel(ctx, dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

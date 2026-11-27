@@ -201,7 +201,7 @@ func (r *StreamVideoResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("updated stream video %s for library %d", dataApi.Id, dataApi.LibraryId))
+	tflog.Info(ctx, fmt.Sprintf("updated stream video %s for library %d", dataApi.Id, dataApi.LibraryId))
 
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {

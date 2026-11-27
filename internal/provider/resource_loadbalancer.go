@@ -129,7 +129,7 @@ func (r *LoadbalancerResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	tflog.Trace(ctx, "created loadbalancer "+dataApi.Name)
+	tflog.Info(ctx, "created loadbalancer "+dataApi.Name)
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

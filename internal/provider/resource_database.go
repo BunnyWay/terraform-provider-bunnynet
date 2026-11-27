@@ -144,7 +144,7 @@ func (r *DatabaseResource) Create(ctx context.Context, req resource.CreateReques
 		return
 	}
 
-	tflog.Trace(ctx, "created database "+dataApi.Name)
+	tflog.Info(ctx, "created database "+dataApi.Name)
 	dataTf, diags = databaseApiToTf(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

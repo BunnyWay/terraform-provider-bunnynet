@@ -4,7 +4,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -36,118 +35,7 @@ func (c *Client) GetStorageFile(ctx context.Context, zoneId int64, path string) 
 		return StorageFile{}, err
 	}
 
-	info, err := getStorageFileInfo(ctx, zone, path)
-	if err != nil {
-		return StorageFile{}, err
-	}
-
-	return info, nil
-}
-
-func (c *Client) CreateStorageFile(ctx context.Context, data StorageFile) (StorageFile, error) {
-	zone, err := c.GetStorageZone(ctx, data.Zone)
-	if err != nil {
-		return StorageFile{}, err
-	}
-
-	// @TODO do not read entire file into memory
-	body, err := io.ReadAll(data.FileContents)
-	if err != nil {
-		return StorageFile{}, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, fmt.Sprintf("https://%s/%s/%s", zone.StorageHostname, zone.Name, data.Path), bytes.NewReader(body))
-	if err != nil {
-		return StorageFile{}, err
-	}
-
-	checksum, err := storageFileGenerateChecksum(body)
-	if err != nil {
-		return StorageFile{}, err
-	}
-
-	req.Header.Add("AccessKey", zone.Password)
-	req.Header.Add("Checksum", checksum)
-	if len(data.ContentType) > 0 {
-		req.Header.Add("Override-Content-Type", data.ContentType)
-	}
-
-	resp, err := httpClient.Do(req)
-	if err != nil {
-		return StorageFile{}, err
-	}
-
-	utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("PUT https://%s/%s/%s", zone.StorageHostname, zone.Name, data.Path), map[string]interface{}{
-		"status": resp.Status,
-	})
-
-	if resp.StatusCode != http.StatusCreated {
-		return StorageFile{}, errors.New(resp.Status)
-	}
-
-	return c.GetStorageFile(ctx, data.Zone, data.Path)
-}
-
-func (c *Client) UpdateStorageFile(ctx context.Context, data StorageFile) (StorageFile, error) {
-	return c.CreateStorageFile(ctx, data)
-}
-
-func (c *Client) DeleteStorageFile(ctx context.Context, zoneId int64, path string) error {
-	zone, err := c.GetStorageZone(ctx, zoneId)
-	if err != nil {
-		return err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, fmt.Sprintf("https://%s/%s/%s", zone.StorageHostname, zone.Name, path), nil)
-	if err != nil {
-		return err
-	}
-
-	req.Header.Add("AccessKey", zone.Password)
-	client := http.Client{
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
-
-	resp, err := client.Do(req)
-	if err != nil {
-		return err
-	}
-
-	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("DELETE https://%s/%s/%s", zone.StorageHostname, zone.Name, path), map[string]interface{}{
-		"status": resp.Status,
-	})
-
-	if resp.StatusCode == http.StatusNotFound {
-		return ErrNotFound
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		return errors.New(resp.Status)
-	}
-
-	return nil
-}
-
-func getStorageFileInfo(ctx context.Context, zone StorageZone, path string) (StorageFile, error) {
-	req, err := http.NewRequest("DESCRIBE", fmt.Sprintf("https://%s/%s/%s", zone.StorageHostname, zone.Name, path), nil)
-	if err != nil {
-		return StorageFile{}, err
-	}
-
-	req.Header.Add("AccessKey", zone.Password)
-	client := http.Client{
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
-
-	resp, err := client.Do(req)
+	resp, err := c.doStorageFileRequest(ctx, zone, "DESCRIBE", path)
 	if err != nil {
 		return StorageFile{}, err
 	}
@@ -207,6 +95,68 @@ func getStorageFileInfo(ctx context.Context, zone StorageZone, path string) (Sto
 	}
 
 	return dataResult, nil
+}
+
+func (c *Client) CreateStorageFile(ctx context.Context, data StorageFile) (StorageFile, error) {
+	zone, err := c.GetStorageZone(ctx, data.Zone)
+	if err != nil {
+		return StorageFile{}, err
+	}
+
+	// @TODO do not read entire file into memory
+	body, err := io.ReadAll(data.FileContents)
+	if err != nil {
+		return StorageFile{}, err
+	}
+
+	resp, err := c.doStorageFilePut(ctx, zone, data.Path, data.ContentType, body)
+	if err != nil {
+		return StorageFile{}, err
+	}
+
+	utils.Drain(resp.Body)
+
+	tflog.Debug(ctx, fmt.Sprintf("PUT https://%s/%s/%s", zone.StorageHostname, zone.Name, data.Path), map[string]interface{}{
+		"status": resp.Status,
+	})
+
+	if resp.StatusCode != http.StatusCreated {
+		return StorageFile{}, errors.New(resp.Status)
+	}
+
+	return c.GetStorageFile(ctx, data.Zone, data.Path)
+}
+
+func (c *Client) UpdateStorageFile(ctx context.Context, data StorageFile) (StorageFile, error) {
+	return c.CreateStorageFile(ctx, data)
+}
+
+func (c *Client) DeleteStorageFile(ctx context.Context, zoneId int64, path string) error {
+	zone, err := c.GetStorageZone(ctx, zoneId)
+	if err != nil {
+		return err
+	}
+
+	resp, err := c.doStorageFileRequest(ctx, zone, http.MethodDelete, path)
+	if err != nil {
+		return err
+	}
+
+	defer utils.Drain(resp.Body)
+
+	tflog.Debug(ctx, fmt.Sprintf("DELETE https://%s/%s/%s", zone.StorageHostname, zone.Name, path), map[string]interface{}{
+		"status": resp.Status,
+	})
+
+	if resp.StatusCode == http.StatusNotFound {
+		return ErrNotFound
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return errors.New(resp.Status)
+	}
+
+	return nil
 }
 
 func storageFileGenerateChecksum(content []byte) (string, error) {

@@ -127,7 +127,7 @@ func (r *DnsScriptResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created DNS script %d", dataApi.Id))
+	tflog.Info(ctx, fmt.Sprintf("created DNS script %d", dataApi.Id))
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
@@ -186,7 +186,7 @@ func (r *DnsScriptResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("updated DNS script %d", dataApiResult.Id))
+	tflog.Info(ctx, fmt.Sprintf("updated DNS script %d", dataApiResult.Id))
 
 	dataTf, diags := r.convertApiToModel(dataApiResult)
 	if diags != nil {

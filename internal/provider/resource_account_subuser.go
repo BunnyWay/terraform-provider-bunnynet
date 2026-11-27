@@ -168,7 +168,7 @@ func (r *AccountSubuserResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
-	tflog.Trace(ctx, "created account sub-user "+dataApi.Email)
+	tflog.Info(ctx, "created account sub-user "+dataApi.Email)
 	dataTf, diags = r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

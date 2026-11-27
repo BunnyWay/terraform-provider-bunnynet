@@ -59,6 +59,38 @@ func (c *Client) doRequest(ctx context.Context, method string, path string, body
 	return resp, err
 }
 
+func (c *Client) doStorageFilePut(ctx context.Context, zone StorageZone, path string, contentType string, body []byte) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodPut, fmt.Sprintf("https://%s/%s/%s", zone.StorageHostname, zone.Name, path), bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("AccessKey", zone.Password)
+
+	checksum, err := storageFileGenerateChecksum(body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Add("Checksum", checksum)
+
+	if len(contentType) > 0 {
+		req.Header.Add("Override-Content-Type", contentType)
+	}
+
+	return httpClient.Do(req)
+}
+
+func (c *Client) doStorageFileRequest(ctx context.Context, zone StorageZone, method string, path string) (*http.Response, error) {
+	req, err := http.NewRequest(method, fmt.Sprintf("https://%s/%s/%s", zone.StorageHostname, zone.Name, path), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("AccessKey", zone.Password)
+
+	return httpClient.Do(req)
+}
+
 func (c *Client) doStreamRequest(ctx context.Context, library StreamLibrary, method string, suffixUrl string, body []byte) (*http.Response, error) {
 	url := fmt.Sprintf("%s/library/%d/%s", c.streamApiUrl, library.Id, suffixUrl)
 

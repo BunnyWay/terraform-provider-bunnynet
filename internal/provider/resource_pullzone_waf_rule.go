@@ -272,7 +272,7 @@ func (r *PullzoneWafRuleResource) Create(ctx context.Context, req resource.Creat
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created waf rule for pullzone %d", pullzoneId))
+	tflog.Info(ctx, fmt.Sprintf("created waf rule for pullzone %d", pullzoneId))
 	dataTf, diags := r.convertApiToModel(ctx, dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

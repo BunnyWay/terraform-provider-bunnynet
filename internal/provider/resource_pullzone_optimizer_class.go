@@ -271,7 +271,7 @@ func (r *PullzoneOptimizerClassResource) Create(ctx context.Context, req resourc
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created Optimizer Image Class for pullzone %d", dataApi.PullzoneId))
+	tflog.Info(ctx, fmt.Sprintf("created Optimizer Image Class for pullzone %d", dataApi.PullzoneId))
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

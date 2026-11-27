@@ -323,7 +323,7 @@ func (r *PullzoneRatelimitRuleResource) Create(ctx context.Context, req resource
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created ratelimit rule for pullzone %d", dataTf.PullzoneId.ValueInt64()))
+	tflog.Info(ctx, fmt.Sprintf("created ratelimit rule for pullzone %d", dataTf.PullzoneId.ValueInt64()))
 	dataTf, diags := r.convertApiToModel(ctx, dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

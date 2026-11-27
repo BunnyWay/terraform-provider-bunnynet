@@ -127,7 +127,7 @@ func (r *ComputeScriptSecretResource) Create(ctx context.Context, req resource.C
 	}
 
 	dataApi.Value = value
-	tflog.Trace(ctx, fmt.Sprintf("created compute script secret %d", dataApi.Id))
+	tflog.Info(ctx, fmt.Sprintf("created compute script secret %d", dataApi.Id))
 
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
@@ -183,7 +183,7 @@ func (r *ComputeScriptSecretResource) Update(ctx context.Context, req resource.U
 	}
 
 	dataApi.Value = data.Value.ValueString()
-	tflog.Trace(ctx, fmt.Sprintf("updated compute script secret %d", dataApi.Id))
+	tflog.Info(ctx, fmt.Sprintf("updated compute script secret %d", dataApi.Id))
 
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {

@@ -292,7 +292,7 @@ func (r *DnsZoneResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	tflog.Trace(ctx, "created dns zone "+dataApi.Domain)
+	tflog.Info(ctx, "created dns zone "+dataApi.Domain)
 	dataTf, diags = dnsZoneApiToTf(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

@@ -209,7 +209,7 @@ func (r *PullzoneHostnameResource) Create(ctx context.Context, req resource.Crea
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created hostname for pullzone %d", pullzoneId))
+	tflog.Info(ctx, fmt.Sprintf("created hostname for pullzone %d", pullzoneId))
 	dataApi.Certificate = certificate
 	dataApi.CertificateKey = certificateKey
 	dataTf, diags := r.convertApiToModel(dataApi)

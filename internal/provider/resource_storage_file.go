@@ -204,7 +204,7 @@ func (r *StorageFileResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	tflog.Trace(ctx, "created storage file "+dataApi.Path)
+	tflog.Info(ctx, "created storage file "+dataApi.Path)
 	dataTfResult, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

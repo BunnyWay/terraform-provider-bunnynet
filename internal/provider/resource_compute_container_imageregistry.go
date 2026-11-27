@@ -126,7 +126,7 @@ func (r *ComputeContainerImageregistryResource) Create(ctx context.Context, req 
 
 	dataApi.Token = token
 
-	tflog.Trace(ctx, "created container image registry "+dataApi.DisplayName+"/"+dataApi.UserName)
+	tflog.Info(ctx, "created container image registry "+dataApi.DisplayName+"/"+dataApi.UserName)
 	dataTf, diags = r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

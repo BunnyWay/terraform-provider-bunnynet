@@ -393,7 +393,7 @@ func (r *DnsRecordResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("created dns record %s %s", mapKeyToValue(dnsRecordTypeMap, dataApi.Type), dataApi.Name))
+	tflog.Info(ctx, fmt.Sprintf("created dns record %s %s", mapKeyToValue(dnsRecordTypeMap, dataApi.Type), dataApi.Name))
 	dataTf, diags = dnsRecordApiToTf(ctx, dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)

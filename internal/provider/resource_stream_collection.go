@@ -109,7 +109,7 @@ func (r *StreamCollectionResource) Create(ctx context.Context, req resource.Crea
 		return
 	}
 
-	tflog.Trace(ctx, "created stream collection "+dataApi.Name)
+	tflog.Info(ctx, "created stream collection "+dataApi.Name)
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
@@ -162,7 +162,7 @@ func (r *StreamCollectionResource) Update(ctx context.Context, req resource.Upda
 		return
 	}
 
-	tflog.Trace(ctx, fmt.Sprintf("updated stream collection %s for library %d", dataApi.Id, dataApi.LibraryId))
+	tflog.Info(ctx, fmt.Sprintf("updated stream collection %s for library %d", dataApi.Id, dataApi.LibraryId))
 
 	dataTf, diags := r.convertApiToModel(dataApi)
 	if diags != nil {

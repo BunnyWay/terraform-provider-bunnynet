@@ -103,6 +103,6 @@ func (d *VideoLanguageDataSource) Read(ctx context.Context, req datasource.ReadR
 	dataTf.SupportTranscribing = types.BoolValue(dataApi.SupportTranscribing)
 	dataTf.TranscribingAccuracy = types.Int64Value(dataApi.TranscribingAccuracy)
 
-	tflog.Trace(ctx, "read video dataApi "+dataApi.ShortCode)
+	tflog.Info(ctx, "read video dataApi "+dataApi.ShortCode)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &dataTf)...)
 }

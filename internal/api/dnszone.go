@@ -54,6 +54,7 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 	if os.Getenv("TF_BUNNYNET_DNS_CACHE") == "true" {
 		v, ok := dnsCache.Get(id)
 		if ok {
+			tflog.Debug(ctx, fmt.Sprintf("dnsCache.Get(%d)", id))
 			return *v, nil
 		}
 	}

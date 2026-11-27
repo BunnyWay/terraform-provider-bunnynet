@@ -186,6 +186,7 @@ func (c *Client) GetPullzone(ctx context.Context, id int64) (Pullzone, error) {
 	if os.Getenv("TF_BUNNYNET_PULLZONE_CACHE") == "true" {
 		v, ok := pullzoneCache.Get(id)
 		if ok {
+			tflog.Debug(ctx, fmt.Sprintf("pullzoneCache.Get(%d)", id))
 			return *v, nil
 		}
 	}
@@ -223,23 +224,21 @@ func (c *Client) GetPullzone(ctx context.Context, id int64) (Pullzone, error) {
 	return data, nil
 }
 
-func (c *Client) GetPullzoneByName(ctx context.Context, name string) (Pullzone, error) {
-	var data Pullzone
-
+func (c *Client) GetPullzoneIdByName(ctx context.Context, name string) (int64, error) {
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/pullzone?search=%s", name), nil)
 	if err != nil {
-		return data, err
+		return 0, err
 	}
 
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		return 0, errors.New(resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return data, err
+		return 0, err
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("GET /pullzone?search=%s: %+v", name, string(bodyResp)))
@@ -250,18 +249,14 @@ func (c *Client) GetPullzoneByName(ctx context.Context, name string) (Pullzone, 
 
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return data, err
+		return 0, err
 	}
-
-	utils.Drain(resp.Body) // force drain before the next request
 
 	for _, pullzone := range result.Items {
-		if pullzone.Name == name {
-			return c.GetPullzone(ctx, pullzone.Id)
-		}
+		return pullzone.Id, nil
 	}
 
-	return data, errors.New("Pullzone not found")
+	return 0, fmt.Errorf(`Pullzone with name "%s" not found`, name)
 }
 
 func (c *Client) CreatePullzone(ctx context.Context, data Pullzone) (Pullzone, error) {
