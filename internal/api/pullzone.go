@@ -14,6 +14,8 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"sync"
+	"time"
 )
 
 const PullzoneOriginTypeOriginUrl = 0
@@ -181,6 +183,17 @@ type Pullzone struct {
 }
 
 var pullzoneCache = memorycache.New[int64, Pullzone]()
+var pullzoneSearchDelay time.Duration
+var pullzoneSearchMutex sync.Mutex
+
+func init() {
+	var err error
+	pullzoneSearchDelay, err = time.ParseDuration(os.Getenv("TF_BUNNYNET_PULLZONE_SEARCH_DELAY"))
+	if err != nil {
+		tflog.Warn(context.Background(), "Invalid TF_BUNNYNET_PULLZONE_SEARCH_DELAY, using default value")
+		pullzoneSearchDelay = time.Millisecond * 500
+	}
+}
 
 func (c *Client) GetPullzone(ctx context.Context, id int64) (Pullzone, error) {
 	if os.Getenv("TF_BUNNYNET_PULLZONE_CACHE") == "true" {
@@ -225,6 +238,15 @@ func (c *Client) GetPullzone(ctx context.Context, id int64) (Pullzone, error) {
 }
 
 func (c *Client) GetPullzoneIdByName(ctx context.Context, name string) (int64, error) {
+	// only sleep if there are concurrent requests
+	isUnlocked := pullzoneSearchMutex.TryLock()
+	if !isUnlocked {
+		pullzoneSearchMutex.Lock()
+		time.Sleep(pullzoneSearchDelay) // artificial delay to avoid 429 responses
+	}
+
+	defer pullzoneSearchMutex.Unlock()
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/pullzone?search=%s", name), nil)
 	if err != nil {
 		return 0, err

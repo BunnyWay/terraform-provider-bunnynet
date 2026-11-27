@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+- datasource `pullzone`: add lock to avoid concurrent searches by name;
+
 ## 0.20.3 - 2026-11-25
 
 ### Changed
