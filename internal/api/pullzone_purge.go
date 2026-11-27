@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"net/http"
 )
 
@@ -25,8 +24,6 @@ func (c *Client) PullzonePurgeCache(ctx context.Context, id int64, tag string) e
 			return err
 		}
 	}
-
-	tflog.Info(ctx, fmt.Sprintf("POST /pullzone/%d/purgeCache: %s", id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/purgeCache", id), body)
 	if err != nil {

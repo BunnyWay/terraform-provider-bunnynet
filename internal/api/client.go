@@ -41,7 +41,6 @@ var ErrTooManyRequests = errors.New("The request failed with 429 Too Many Reques
 func (c *Client) doRequest(ctx context.Context, method string, path string, body []byte) (*http.Response, error) {
 	var bodyReader io.Reader
 	if body != nil {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %+v", method, c.apiUrl+path, body))
 		bodyReader = bytes.NewReader(body)
 	}
 
@@ -97,7 +96,6 @@ func (c *Client) doStreamRequest(ctx context.Context, library StreamLibrary, met
 
 	var bodyReader io.Reader
 	if body != nil {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %+v", method, url, body))
 		bodyReader = bytes.NewReader(body)
 	}
 
@@ -124,7 +122,6 @@ func (c *Client) doJWTRequest(ctx context.Context, method string, path string, b
 
 	var bodyReader io.Reader
 	if body != nil {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %+v", method, c.apiUrl+path, body))
 		bodyReader = bytes.NewReader(body)
 	}
 

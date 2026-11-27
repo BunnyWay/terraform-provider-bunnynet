@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/pullzoneshieldresourcevalidator"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -50,8 +49,6 @@ func (c *Client) getPullzoneShieldBotCategorization(ctx context.Context, shieldZ
 	if err != nil {
 		return result, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("GET /shield/shield-zone/%d/bot-categorization: %s", shieldZoneId, string(bodyResp)), nil)
 
 	var httpResult struct {
 		Categories []struct {

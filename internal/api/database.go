@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -79,8 +78,6 @@ func (c *Client) CreateDatabase(ctx context.Context, data Database) (Database, e
 
 	defer utils.Drain(resp.Body)
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /edgedb/v2/databases: %s", string(body)))
-
 	if resp.StatusCode != http.StatusOK {
 		err := extractDatabaseErrorMessage(resp)
 		if err != nil {
@@ -118,8 +115,6 @@ func (c *Client) UpdateDatabase(ctx context.Context, data Database) (Database, e
 	if err != nil {
 		return Database{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("PATCH /edgedb/v2/databases/%s: %s", data.Id, string(body)))
 
 	resp, err := c.doJWTRequest(ctx, http.MethodPatch, fmt.Sprintf("/edgedb/v2/databases/%s", data.Id), body)
 	if err != nil {

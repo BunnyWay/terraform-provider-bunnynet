@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 	"strings"
@@ -75,8 +74,6 @@ func (c *Client) GetPullzoneAccessList(ctx context.Context, pullzoneId int64, li
 		return result, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /shield/shield-zone/%d/access-lists/%d: %s", shieldZoneId, listId, string(bodyResp)))
-
 	var httpResult pullzoneAccessListHttpType
 	err = json.Unmarshal(bodyResp, &httpResult)
 	if err != nil {
@@ -122,8 +119,6 @@ func (c *Client) CreatePullzoneAccessList(ctx context.Context, data PullzoneAcce
 		return result, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone/%d/access-lists: %s", shieldZoneId, string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/shield/shield-zone/%d/access-lists", shieldZoneId), body)
 	if err != nil {
 		return result, err
@@ -144,8 +139,6 @@ func (c *Client) CreatePullzoneAccessList(ctx context.Context, data PullzoneAcce
 	if err != nil {
 		return result, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone/%d/access-lists: %s", shieldZoneId, string(bodyResp)))
 
 	var httpResult pullzoneAccessListHttpType
 	err = json.Unmarshal(bodyResp, &httpResult)
@@ -313,8 +306,6 @@ func (c *Client) getPullzoneAccessLists(ctx context.Context, shieldZoneId int64,
 	if err != nil {
 		return result, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("GET /shield/shield-zone/%d/access-lists: %s", shieldZoneId, string(bodyResp)))
 
 	var httpResult struct {
 		ManagedLists []pullzoneAccessListInfo `json:"managedLists"`

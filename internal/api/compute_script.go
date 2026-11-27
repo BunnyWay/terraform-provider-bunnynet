@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -84,8 +83,6 @@ func (c *Client) getComputeScriptInfo(ctx context.Context, id int64) (ComputeScr
 		return data, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /compute/script/%d: %+v", id, string(bodyResp)))
-
 	err = json.Unmarshal(bodyResp, &data)
 	if err != nil {
 		return data, err
@@ -114,8 +111,6 @@ func (c *Client) getComputeScriptCode(ctx context.Context, id int64) (string, er
 	if err != nil {
 		return "", err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("GET /compute/script/%d/code: %+v", id, string(bodyResp)))
 
 	var data struct {
 		Code string `json:"code"`
@@ -251,8 +246,6 @@ func (c *Client) updateComputeScript(ctx context.Context, id int64, data Compute
 	if err != nil {
 		return err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /compute/script/%d: %+v", id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/compute/script/%d", id), body)
 	if err != nil {

@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 	"slices"
@@ -223,8 +222,6 @@ func (c *Client) GetComputeContainerApp(ctx context.Context, id string) (Compute
 	}
 	var result ComputeContainerApp
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /mc/apps/%s: %s", id, string(bodyResp)))
-
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
 		return ComputeContainerApp{}, err
@@ -291,8 +288,6 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 		url = fmt.Sprintf("/mc/apps/%s", data.Id)
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, url, string(body)))
-
 	resp, err := c.doRequest(ctx, method, url, body)
 	if err != nil {
 		return ComputeContainerApp{}, err
@@ -313,8 +308,6 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 	if err != nil {
 		return ComputeContainerApp{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("%s %s response: %s", method, url, string(bodyStr)))
 
 	var result struct {
 		Id string `json:"id"`

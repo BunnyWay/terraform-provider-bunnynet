@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -53,8 +52,6 @@ func (c *Client) CreatePullzoneEdgerule(ctx context.Context, data PullzoneEdgeru
 	if err != nil {
 		return PullzoneEdgerule{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /pullzone/%d/edgerules/addOrUpdate: %+v", data.PullzoneId, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/edgerules/addOrUpdate", data.PullzoneId), body)
 	if err != nil {

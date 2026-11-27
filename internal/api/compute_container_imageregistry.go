@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 	"strings"
@@ -44,8 +43,6 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 		return ComputeContainerImageregistry{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /mc/registries: %s", string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, "/mc/registries", body)
 	if err != nil {
 		return ComputeContainerImageregistry{}, err
@@ -66,8 +63,6 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 	if err != nil {
 		return ComputeContainerImageregistry{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /mc/registries response: %s", string(bodyResp)))
 
 	var result struct {
 		Id int64 `json:"id"`
@@ -183,8 +178,6 @@ func (c *Client) UpdateComputeContainerImageregistry(ctx context.Context, data C
 	if err != nil {
 		return ComputeContainerImageregistry{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("PUT /mc/registries/%d: %s", data.Id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPut, fmt.Sprintf("/mc/registries/%d", data.Id), body)
 	if err != nil {

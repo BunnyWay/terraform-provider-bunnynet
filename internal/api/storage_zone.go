@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -52,8 +51,6 @@ func (c *Client) GetStorageZone(ctx context.Context, id int64) (StorageZone, err
 		return data, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /storagezone/%d: %+v", id, string(bodyResp)))
-
 	err = json.Unmarshal(bodyResp, &data)
 	if err != nil {
 		return data, err
@@ -81,11 +78,6 @@ func (c *Client) CreateStorageZone(ctx context.Context, data StorageZone) (Stora
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, "POST /storagezone", map[string]interface{}{
-		"payload": string(body),
-		"status":  resp.Status,
-	})
 
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
@@ -134,11 +126,6 @@ func (c *Client) UpdateStorageZone(ctx context.Context, dataApi StorageZone) (St
 
 	defer utils.Drain(resp.Body)
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /storagezone/%d", id), map[string]interface{}{
-		"payload": string(body),
-		"status":  resp.Status,
-	})
-
 	if resp.StatusCode != http.StatusNoContent {
 		err := extractErrorMessage(resp)
 		if err != nil {
@@ -165,10 +152,6 @@ func (c *Client) DeleteStorageZone(ctx context.Context, id int64) error {
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("DELETE /storagezone/%d", id), map[string]interface{}{
-		"status": resp.Status,
-	})
 
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound

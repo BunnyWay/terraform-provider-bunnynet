@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -97,8 +96,6 @@ func (c *Client) CreatePullzoneRatelimitRule(ctx context.Context, data PullzoneR
 		return PullzoneRatelimitRule{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /shield/rate-limit: %s", string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/rate-limit", body)
 	if err != nil {
 		return PullzoneRatelimitRule{}, err
@@ -136,8 +133,6 @@ func (c *Client) UpdatePullzoneRatelimitRule(ctx context.Context, data PullzoneR
 	if err != nil {
 		return PullzoneRatelimitRule{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("PATCH /shield/rate-limit/%d: %s", data.Id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/rate-limit/%d", data.Id), body)
 	if err != nil {

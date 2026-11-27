@@ -111,8 +111,6 @@ func (c *Client) GetLoadbalancer(ctx context.Context, id int64) (Loadbalancer, e
 		return data, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /loadbalancer/%d: %s", id, string(bodyResp)))
-
 	err = json.Unmarshal(bodyResp, &data)
 	if err != nil {
 		return data, err
@@ -145,8 +143,6 @@ func (c *Client) CreateLoadbalancer(ctx context.Context, data Loadbalancer) (Loa
 	if err != nil {
 		return Loadbalancer{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer: %s", string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/loadbalancer", body)
 	if err != nil {
@@ -186,8 +182,6 @@ func (c *Client) UpdateLoadbalancer(ctx context.Context, data Loadbalancer) (Loa
 		return Loadbalancer{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d: %s", data.Id, string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d", data.Id), body)
 	if err != nil {
 		return Loadbalancer{}, err
@@ -210,8 +204,6 @@ func (c *Client) UpdateLoadbalancer(ctx context.Context, data Loadbalancer) (Loa
 	if err != nil {
 		return data, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d: %s", data.Id, string(bodyResp)))
 
 	dataApiResult := Loadbalancer{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
@@ -271,8 +263,6 @@ func (c *Client) CreateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 		return LoadbalancerGroup{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup: %s", data.LoadbalancerId, string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup", data.LoadbalancerId), body)
 	if err != nil {
 		return data, err
@@ -296,8 +286,6 @@ func (c *Client) CreateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 		return data, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup: %s", data.LoadbalancerId, string(bodyResp)))
-
 	dataApiResult := LoadbalancerGroup{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
@@ -318,8 +306,6 @@ func (c *Client) UpdateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 	if err != nil {
 		return data, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup/%d: %s", data.LoadbalancerId, data.Id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup/%d", data.LoadbalancerId, data.Id), body)
 	if err != nil {
@@ -344,8 +330,6 @@ func (c *Client) UpdateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 		return data, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup/%d: %s", data.LoadbalancerId, data.Id, string(bodyResp)))
-
 	dataApiResult := LoadbalancerGroup{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
@@ -359,8 +343,6 @@ func (c *Client) UpdateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 func (c *Client) DeleteLoadbalancerGroup(ctx context.Context, loadbalancerId int64, id int64) error {
 	loadbalancerMutex.Lock(loadbalancerId)
 	defer loadbalancerMutex.Unlock(loadbalancerId)
-
-	tflog.Debug(ctx, fmt.Sprintf("DELETE /loadbalancer/%d/origingroup/%d", loadbalancerId, id))
 
 	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/loadbalancer/%d/origingroup/%d", loadbalancerId, id), nil)
 	if err != nil {
@@ -407,8 +389,6 @@ func (c *Client) CreateLoadbalancerOrigin(ctx context.Context, data Loadbalancer
 		return LoadbalancerOrigin{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup/%d/origin: %s", data.LoadbalancerId, data.GroupId, string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup/%d/origin", data.LoadbalancerId, data.GroupId), body)
 	if err != nil {
 		return LoadbalancerOrigin{}, err
@@ -432,8 +412,6 @@ func (c *Client) CreateLoadbalancerOrigin(ctx context.Context, data Loadbalancer
 		return LoadbalancerOrigin{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup/%d/origin: %s", data.LoadbalancerId, data.Id, string(bodyResp)))
-
 	dataApiResult := LoadbalancerOrigin{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
@@ -454,8 +432,6 @@ func (c *Client) UpdateLoadbalancerOrigin(ctx context.Context, data Loadbalancer
 	if err != nil {
 		return LoadbalancerOrigin{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup/%d/origin/%d: %s", data.LoadbalancerId, data.GroupId, data.Id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup/%d/origin/%d", data.LoadbalancerId, data.GroupId, data.Id), body)
 	if err != nil {
@@ -479,8 +455,6 @@ func (c *Client) UpdateLoadbalancerOrigin(ctx context.Context, data Loadbalancer
 	if err != nil {
 		return LoadbalancerOrigin{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /loadbalancer/%d/origingroup/%d/origin/%d: %s", data.LoadbalancerId, data.GroupId, data.Id, string(bodyResp)))
 
 	dataApiResult := LoadbalancerOrigin{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)

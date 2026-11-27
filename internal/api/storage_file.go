@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 	"strings"
@@ -54,11 +53,6 @@ func (c *Client) GetStorageFile(ctx context.Context, zoneId int64, path string) 
 	if err != nil {
 		return StorageFile{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("DESCRIBE https://%s/%s/%s", zone.StorageHostname, zone.Name, path), map[string]interface{}{
-		"status":   resp.Status,
-		"response": string(bodyResp),
-	})
 
 	var obj struct {
 		Guid            string `json:"Guid"`
@@ -116,10 +110,6 @@ func (c *Client) CreateStorageFile(ctx context.Context, data StorageFile) (Stora
 
 	utils.Drain(resp.Body)
 
-	tflog.Debug(ctx, fmt.Sprintf("PUT https://%s/%s/%s", zone.StorageHostname, zone.Name, data.Path), map[string]interface{}{
-		"status": resp.Status,
-	})
-
 	if resp.StatusCode != http.StatusCreated {
 		return StorageFile{}, errors.New(resp.Status)
 	}
@@ -143,10 +133,6 @@ func (c *Client) DeleteStorageFile(ctx context.Context, zoneId int64, path strin
 	}
 
 	defer utils.Drain(resp.Body)
-
-	tflog.Debug(ctx, fmt.Sprintf("DELETE https://%s/%s/%s", zone.StorageHostname, zone.Name, path), map[string]interface{}{
-		"status": resp.Status,
-	})
 
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound

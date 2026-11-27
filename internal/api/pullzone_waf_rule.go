@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -96,8 +95,6 @@ func (c *Client) CreatePullzoneWafRule(ctx context.Context, data PullzoneWafRule
 		return PullzoneWafRule{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /shield/waf/custom-rule: %s", string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/waf/custom-rule", body)
 	if err != nil {
 		return PullzoneWafRule{}, err
@@ -135,8 +132,6 @@ func (c *Client) UpdatePullzoneWafRule(ctx context.Context, data PullzoneWafRule
 	if err != nil {
 		return PullzoneWafRule{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("PATCH /shield/waf/custom-rule/%d: %s", data.Id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/waf/custom-rule/%d", data.Id), body)
 	if err != nil {

@@ -80,8 +80,6 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 		return data, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /dnszone/%d: %+v", id, string(bodyResp)))
-
 	err = json.Unmarshal(bodyResp, &data)
 	if err != nil {
 		return data, err
@@ -161,8 +159,6 @@ func (c *Client) CreateDnsZone(ctx context.Context, data DnsZone) (DnsZone, erro
 		return DnsZone{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /dnszone: %+v", string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, "/dnszone", body)
 	if err != nil {
 		return DnsZone{}, err
@@ -222,8 +218,6 @@ func (c *Client) UpdateDnsZone(ctx context.Context, dataApi DnsZone) (DnsZone, e
 		return DnsZone{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /dnszone/%d: %+v", id, string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/dnszone/%d", id), body)
 	if err != nil {
 		return DnsZone{}, err
@@ -243,12 +237,10 @@ func (c *Client) UpdateDnsZone(ctx context.Context, dataApi DnsZone) (DnsZone, e
 	utils.Drain(resp.Body) // force drain before the next request
 
 	if dataApi.DnssecEnabled {
-		info, err := c.postDnssec(ctx, dataApi.Id)
+		_, err = c.postDnssec(ctx, dataApi.Id)
 		if err != nil {
 			return DnsZone{}, err
 		}
-
-		tflog.Debug(ctx, fmt.Sprintf("POST /dnszone/%d/dnssec: %+v", dataApi.Id, info))
 	} else {
 		err = c.deleteDnssec(ctx, dataApi.Id)
 		if err != nil && !errors.Is(err, ErrNotFound) {
@@ -309,8 +301,6 @@ func (c *Client) postDnssec(ctx context.Context, zoneId int64) (dnssecInfo, erro
 		return dnssecInfo{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("POST /dnszone/%d/dnssec: %+v", zoneId, string(bodyResp)))
-
 	dataApiResult := dnssecInfo{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	return dataApiResult, err
@@ -336,13 +326,6 @@ func (c *Client) deleteDnssec(ctx context.Context, zoneId int64) error {
 
 		return errors.New("DNSSEC endpoint failed with " + resp.Status)
 	}
-
-	bodyResp, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return err
-	}
-
-	tflog.Debug(ctx, fmt.Sprintf("DELETE /dnszone/%d/dnssec: %+v", zoneId, string(bodyResp)))
 
 	return nil
 }

@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 )
@@ -72,8 +71,6 @@ func (c *Client) CreateDnsRecord(ctx context.Context, data DnsRecord) (DnsRecord
 		return DnsRecord{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("PUT /dnszone/%d/records: %+v", dnsZoneId, string(body)))
-
 	resp, err := c.doRequest(ctx, http.MethodPut, fmt.Sprintf("/dnszone/%d/records", dnsZoneId), body)
 	if err != nil {
 		return DnsRecord{}, err
@@ -116,8 +113,6 @@ func (c *Client) UpdateDnsRecord(ctx context.Context, dataApi DnsRecord) (DnsRec
 	if err != nil {
 		return DnsRecord{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("PUT /dnszone/%d/records/%d: %+v", zoneId, id, string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/dnszone/%d/records/%d", zoneId, id), body)
 	if err != nil {

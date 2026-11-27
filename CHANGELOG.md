@@ -9,6 +9,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Security fix
+
+Versions prior to v0.21.0 might write credentials to the output without redaction when Terraform's [log level](https://developer.hashicorp.com/terraform/internals/debugging) is set to `INFO`, `DEBUG` or `TRACE` (the default `WARN` is not affected).
+
+Affected credentials include storage zone passwords, sub-user passwords, pullzone secrets (security key, S3 signing secret, log forwarding token), container registry tokens and compute script deployment keys. v0.21.0 removes the affected log calls.
+
+We recommend all users to:
+- Upgrade to v0.21.0 or later;
+- Check retained logs (CI output, log aggregation, support bundles) for retained secrets and delete/redact them;
+- Rotate any credentials that could have been exposed;
+
+Thank you Sunny Raghvendra Singh for reporting this issue.
+
 ### Added
 - API requests retry logic for HTTP 429 errors;
 

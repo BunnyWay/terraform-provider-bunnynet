@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/pullzoneshieldresourcevalidator"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 	"regexp"
@@ -232,8 +231,6 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 			return PullzoneShield{}, err
 		}
 
-		tflog.Debug(ctx, fmt.Sprintf("GET /shield/shield-zone/%d: %+v", id, string(bodyResp)))
-
 		err = json.Unmarshal(bodyResp, &result)
 		if err != nil {
 			return PullzoneShield{}, err
@@ -435,8 +432,6 @@ func (c *Client) fetchBotDetection(ctx context.Context, shieldZoneId int64) (fet
 		return fetchBotDetectionResult{}, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /shield/shield-zone/%d/bot-detection: %+v", shieldZoneId, string(bodyResp)))
-
 	var result struct {
 		Data struct {
 			ShieldZoneId     int64 `json:"shieldZoneId"`
@@ -500,8 +495,6 @@ func (c *Client) fetchWhitelabelPage(ctx context.Context, shieldZoneId int64, pa
 		return "", err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /shield/shield-zone/%d/custom-page/%s: %+v", shieldZoneId, pageType, string(bodyResp)))
-
 	return string(bodyResp), nil
 }
 
@@ -531,8 +524,6 @@ func (c *Client) fetchUploadScanning(ctx context.Context, shieldZoneId int64) (f
 	if err != nil {
 		return fetchUploadScanningResult{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("GET /shield/shield-zone/%d/upload-scanning: %+v", shieldZoneId, string(bodyResp)))
 
 	var result struct {
 		Data struct {
@@ -598,8 +589,6 @@ func (c *Client) CreatePullzoneShield(ctx context.Context, data PullzoneShield) 
 	if err != nil {
 		return PullzoneShield{}, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone: %+v", string(body)))
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/shield-zone", body)
 	if err != nil {
@@ -675,8 +664,6 @@ func (c *Client) UpdatePullzoneShield(ctx context.Context, data PullzoneShield) 
 		if err != nil {
 			return PullzoneShield{}, err
 		}
-
-		tflog.Debug(ctx, fmt.Sprintf("PATCH /shield/shield-zone: %+v", string(body)))
 
 		resp, err := c.doRequest(ctx, http.MethodPatch, "/shield/shield-zone", body)
 		if err != nil {
@@ -883,8 +870,6 @@ func (c *Client) UpdatePullzoneShield(ctx context.Context, data PullzoneShield) 
 			return PullzoneShield{}, err
 		}
 
-		tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone/%d/bot-detection: %+v", data.Id, string(body)))
-
 		resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/shield-zone/%d/bot-detection", data.Id), body)
 		if err != nil {
 			return PullzoneShield{}, err
@@ -940,8 +925,6 @@ func (c *Client) UpdatePullzoneShield(ctx context.Context, data PullzoneShield) 
 		if err != nil {
 			return PullzoneShield{}, err
 		}
-
-		tflog.Debug(ctx, fmt.Sprintf("POST /shield/shield-zone/%d/upload-scanning: %+v", data.Id, string(body)))
 
 		resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/shield-zone/%d/upload-scanning", data.Id), body)
 		if err != nil {
@@ -1079,8 +1062,6 @@ func (c *Client) saveWhitelabelPage(ctx context.Context, shieldZoneId int64, pag
 
 		return fmt.Errorf("%s shieldzone/custom-page/%s for pullzone failed with %s", method, pageType, resp.Status)
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("%s /shield/shield-zone/%d/custom-page/%s: %+v", method, shieldZoneId, pageType, contents))
 
 	return nil
 }

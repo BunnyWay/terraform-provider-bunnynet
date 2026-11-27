@@ -263,8 +263,6 @@ func (c *Client) GetPullzoneIdByName(ctx context.Context, name string) (int64, e
 		return 0, err
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("GET /pullzone?search=%s: %+v", name, string(bodyResp)))
-
 	var result struct {
 		Items []Pullzone `json:"Items"`
 	}

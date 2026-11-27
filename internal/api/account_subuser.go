@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/utils"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
 	"slices"
@@ -46,8 +45,6 @@ func (c *Client) GetAccountSubuser(ctx context.Context, id string) (AccountSubus
 	if err != nil {
 		return data, err
 	}
-
-	tflog.Debug(ctx, fmt.Sprintf("GET /team/member/%s: %s", id, string(bodyResp)))
 
 	err = json.Unmarshal(bodyResp, &data)
 	if err != nil {
