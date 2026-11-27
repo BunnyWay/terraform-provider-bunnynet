@@ -28,6 +28,12 @@ Thank you Sunny Raghvendra Singh for reporting this issue.
 ### Changed
 - datasource `pullzone`: add lock to avoid concurrent searches by name;
 
+### Fixed
+- datasource `pullzone`: mark `s3_auth_secret`, `log_forward_token` and `token_auth_key` as sensitive ([#107](https://github.com/BunnyWay/terraform-provider-bunnynet/issues/107));
+- resource `compute_script`: mark `deployment_key` as sensitive ([#107](https://github.com/BunnyWay/terraform-provider-bunnynet/issues/107));
+- resource `pullzone`: mark `s3_auth_secret` and `log_forward_token` as sensitive ([#107](https://github.com/BunnyWay/terraform-provider-bunnynet/issues/107));
+- resource `pullzone_hostname`: mark `certificate_key` as sensitive ([#107](https://github.com/BunnyWay/terraform-provider-bunnynet/issues/107));
+
 ## 0.20.3 - 2026-11-25
 
 ### Changed
