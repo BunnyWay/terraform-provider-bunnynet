@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
+	"time"
 )
 
 var httpClient = &http.Client{
@@ -28,6 +29,14 @@ type Client struct {
 	streamApiUrl string
 	userAgent    string
 }
+
+var retryDelays = []time.Duration{
+	1 * time.Second,
+	3 * time.Second,
+	15 * time.Second,
+}
+
+var ErrTooManyRequests = errors.New("The request failed with 429 Too Many Requests")
 
 func (c *Client) doRequest(ctx context.Context, method string, path string, body []byte) (*http.Response, error) {
 	var bodyReader io.Reader
@@ -48,15 +57,7 @@ func (c *Client) doRequest(ctx context.Context, method string, path string, body
 		req.Header.Add("Content-Type", "application/json")
 	}
 
-	resp, err := httpClient.Do(req)
-
-	if err != nil {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, err))
-	} else {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, resp.Status))
-	}
-
-	return resp, err
+	return httpDoWithRetry(ctx, req)
 }
 
 func (c *Client) doStorageFilePut(ctx context.Context, zone StorageZone, path string, contentType string, body []byte) (*http.Response, error) {
@@ -77,7 +78,7 @@ func (c *Client) doStorageFilePut(ctx context.Context, zone StorageZone, path st
 		req.Header.Add("Override-Content-Type", contentType)
 	}
 
-	return httpClient.Do(req)
+	return httpDoWithRetry(ctx, req)
 }
 
 func (c *Client) doStorageFileRequest(ctx context.Context, zone StorageZone, method string, path string) (*http.Response, error) {
@@ -88,7 +89,7 @@ func (c *Client) doStorageFileRequest(ctx context.Context, zone StorageZone, met
 
 	req.Header.Add("AccessKey", zone.Password)
 
-	return httpClient.Do(req)
+	return httpDoWithRetry(ctx, req)
 }
 
 func (c *Client) doStreamRequest(ctx context.Context, library StreamLibrary, method string, suffixUrl string, body []byte) (*http.Response, error) {
@@ -112,15 +113,7 @@ func (c *Client) doStreamRequest(ctx context.Context, library StreamLibrary, met
 		req.Header.Add("Content-Type", "application/json")
 	}
 
-	resp, err := httpClient.Do(req)
-
-	if err != nil {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, url, err))
-	} else {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, url, resp.Status))
-	}
-
-	return resp, err
+	return httpDoWithRetry(ctx, req)
 }
 
 func (c *Client) doJWTRequest(ctx context.Context, method string, path string, body []byte) (*http.Response, error) {
@@ -147,15 +140,7 @@ func (c *Client) doJWTRequest(ctx context.Context, method string, path string, b
 		req.Header.Add("Content-Type", "application/json")
 	}
 
-	resp, err := httpClient.Do(req)
-
-	if err != nil {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, err))
-	} else {
-		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", method, path, resp.Status))
-	}
-
-	return resp, err
+	return httpDoWithRetry(ctx, req)
 }
 
 func (c *Client) getJWTToken(ctx context.Context) (string, error) {
@@ -212,4 +197,29 @@ func NewClient(apiKey string, apiUrl string, streamApiUrl string, userAgent stri
 		userAgent:    userAgent,
 		jwtToken:     "",
 	}
+}
+
+func httpDoWithRetry(ctx context.Context, req *http.Request) (*http.Response, error) {
+	urlStr := req.URL.String()
+
+	for attempt, delay := range retryDelays {
+		resp, err := httpClient.Do(req)
+
+		if err != nil {
+			tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", req.Method, urlStr, err))
+		} else {
+			tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", req.Method, urlStr, resp.Status))
+		}
+
+		if resp.StatusCode != http.StatusTooManyRequests {
+			return resp, err
+		}
+
+		utils.Drain(resp.Body) // force drain before the next request
+
+		tflog.Warn(ctx, fmt.Sprintf("%s %s: 429 Too Many Requests, retrying in %s (attempt %d)", req.Method, urlStr, delay.String(), attempt))
+		time.Sleep(delay)
+	}
+
+	return nil, ErrTooManyRequests
 }

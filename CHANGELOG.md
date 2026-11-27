@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+- API requests retry logic for HTTP 429 errors;
+
 ### Changed
 - datasource `pullzone`: add lock to avoid concurrent searches by name;
 
