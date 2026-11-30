@@ -24,6 +24,7 @@ Thank you Sunny Raghvendra Singh for reporting this issue.
 
 ### Added
 - API requests retry logic for HTTP 429 errors;
+- Memory cache for DNS and Pullzone resources ([#94](https://github.com/BunnyWay/terraform-provider-bunnynet/issues/94));
 
 ### Changed
 - datasource `pullzone`: add lock to avoid concurrent searches by name;

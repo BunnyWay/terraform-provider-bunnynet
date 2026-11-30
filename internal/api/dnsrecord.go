@@ -77,6 +77,7 @@ func (c *Client) CreateDnsRecord(ctx context.Context, data DnsRecord) (DnsRecord
 	}
 
 	defer utils.Drain(resp.Body)
+	dnsCache.Delete(dnsZoneId)
 
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
@@ -120,6 +121,7 @@ func (c *Client) UpdateDnsRecord(ctx context.Context, dataApi DnsRecord) (DnsRec
 	}
 
 	defer utils.Drain(resp.Body)
+	dnsCache.Delete(zoneId)
 
 	if resp.StatusCode != http.StatusNoContent {
 		err := extractErrorMessage(resp)
@@ -145,6 +147,7 @@ func (c *Client) DeleteDnsRecord(ctx context.Context, zoneId int64, id int64) er
 	}
 
 	defer utils.Drain(resp.Body)
+	dnsCache.Delete(zoneId)
 
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound

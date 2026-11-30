@@ -65,6 +65,7 @@ func (c *Client) CreatePullzoneHostname(ctx context.Context, data PullzoneHostna
 	}
 
 	defer utils.Drain(resp.Body)
+	pullzoneCache.Delete(pullzoneId)
 
 	if resp.StatusCode != http.StatusNoContent {
 		err := extractErrorMessage(resp)
@@ -135,6 +136,7 @@ func (c *Client) UpdatePullzoneHostname(ctx context.Context, data PullzoneHostna
 		}
 
 		defer utils.Drain(resp.Body)
+		pullzoneCache.Delete(pullzoneId)
 
 		if resp.StatusCode != http.StatusNoContent {
 			err := extractErrorMessage(resp)
@@ -168,6 +170,7 @@ func (c *Client) UpdatePullzoneHostname(ctx context.Context, data PullzoneHostna
 		}
 
 		defer utils.Drain(resp.Body)
+		pullzoneCache.Delete(pullzoneId)
 
 		if resp.StatusCode != http.StatusNoContent {
 			err := extractErrorMessage(resp)
@@ -188,6 +191,7 @@ func (c *Client) UpdatePullzoneHostname(ctx context.Context, data PullzoneHostna
 		}
 
 		defer utils.Drain(resp.Body)
+		pullzoneCache.Delete(pullzoneId)
 
 		if resp.StatusCode != http.StatusOK {
 			err := extractErrorMessage(resp)
@@ -217,6 +221,7 @@ func (c *Client) UpdatePullzoneHostname(ctx context.Context, data PullzoneHostna
 		}
 
 		defer utils.Drain(resp.Body)
+		pullzoneCache.Delete(pullzoneId)
 
 		if resp.StatusCode != http.StatusNoContent {
 			err := extractErrorMessage(resp)
@@ -280,6 +285,7 @@ func (c *Client) DeletePullzoneHostname(ctx context.Context, pullzoneId int64, h
 	}
 
 	defer utils.Drain(resp.Body)
+	pullzoneCache.Delete(pullzoneId)
 
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound

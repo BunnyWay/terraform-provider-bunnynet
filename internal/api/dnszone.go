@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"io"
 	"net/http"
-	"os"
 )
 
 type DnsZone struct {
@@ -51,12 +50,9 @@ type dnssecInfo struct {
 var dnsCache = memorycache.New[int64, DnsZone]()
 
 func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
-	if os.Getenv("TF_BUNNYNET_DNS_CACHE") == "true" {
-		v, ok := dnsCache.Get(id)
-		if ok {
-			tflog.Debug(ctx, fmt.Sprintf("dnsCache.Get(%d)", id))
-			return *v, nil
-		}
+	if v, ok := dnsCache.Get(id); ok {
+		tflog.Debug(ctx, fmt.Sprintf("dnsCache.Get(%d)", id))
+		return *v, nil
 	}
 
 	var data DnsZone
@@ -96,9 +92,7 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 		hydrateDnsZoneWithDnssec(&data, &info)
 	}
 
-	if os.Getenv("TF_BUNNYNET_DNS_CACHE") == "true" {
-		dnsCache.Set(id, data)
-	}
+	dnsCache.Set(id, data)
 
 	return data, nil
 }
@@ -209,9 +203,7 @@ func (c *Client) CreateDnsZone(ctx context.Context, data DnsZone) (DnsZone, erro
 func (c *Client) UpdateDnsZone(ctx context.Context, dataApi DnsZone) (DnsZone, error) {
 	id := dataApi.Id
 
-	if os.Getenv("TF_BUNNYNET_DNS_CACHE") == "true" {
-		dnsCache.Delete(id)
-	}
+	dnsCache.Delete(id)
 
 	body, err := json.Marshal(dataApi)
 	if err != nil {
@@ -257,9 +249,7 @@ func (c *Client) UpdateDnsZone(ctx context.Context, dataApi DnsZone) (DnsZone, e
 }
 
 func (c *Client) DeleteDnsZone(ctx context.Context, id int64) error {
-	if os.Getenv("TF_BUNNYNET_DNS_CACHE") == "true" {
-		dnsCache.Delete(id)
-	}
+	dnsCache.Delete(id)
 
 	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/dnszone/%d", id), nil)
 	if err != nil {

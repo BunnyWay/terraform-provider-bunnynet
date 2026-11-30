@@ -59,6 +59,7 @@ func (c *Client) CreatePullzoneEdgerule(ctx context.Context, data PullzoneEdgeru
 	}
 
 	defer utils.Drain(resp.Body)
+	pullzoneCache.Delete(data.PullzoneId)
 
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
@@ -108,6 +109,7 @@ func (c *Client) DeletePullzoneEdgerule(ctx context.Context, pullzoneId int64, g
 	}
 
 	defer utils.Drain(resp.Body)
+	pullzoneCache.Delete(pullzoneId)
 
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound
