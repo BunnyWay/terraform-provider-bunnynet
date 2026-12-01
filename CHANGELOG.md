@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.21.0 - 2026-12-01
+
 ### Security fix
 
 Versions prior to v0.21.0 might write credentials to the output without redaction when Terraform's [log level](https://developer.hashicorp.com/terraform/internals/debugging) is set to `INFO`, `DEBUG` or `TRACE` (the default `WARN` is not affected).
