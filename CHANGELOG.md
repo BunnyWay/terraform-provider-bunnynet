@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+- resource `compute_script_secret`: write-only `value_wo` and `value_wo_version` attributes, to keep the secret out of the Terraform state;
+- resource `compute_container_imageregistry`: write-only `token_wo` and `token_wo_version` attributes, to keep the token out of the Terraform state;
+- resource `pullzone_hostname`: write-only `certificate_key_wo` and `certificate_key_wo_version` attributes, to keep the certificate key out of the Terraform state;
+
 ## 0.21.0 - 2026-12-01
 
 ### Security fix
