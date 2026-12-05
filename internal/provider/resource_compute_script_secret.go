@@ -8,12 +8,17 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunnyway/terraform-provider-bunnynet/internal/api"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"strconv"
@@ -33,10 +38,12 @@ type ComputeScriptSecretResource struct {
 }
 
 type ComputeScriptSecretResourceModel struct {
-	Id     types.Int64  `tfsdk:"id"`
-	Script types.Int64  `tfsdk:"script"`
-	Name   types.String `tfsdk:"name"`
-	Value  types.String `tfsdk:"value"`
+	Id             types.Int64  `tfsdk:"id"`
+	Script         types.Int64  `tfsdk:"script"`
+	Name           types.String `tfsdk:"name"`
+	Value          types.String `tfsdk:"value"`
+	ValueWo        types.String `tfsdk:"value_wo"`
+	ValueWoVersion types.Int64  `tfsdk:"value_wo_version"`
 }
 
 func (r *ComputeScriptSecretResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -70,12 +77,28 @@ func (r *ComputeScriptSecretResource) Schema(ctx context.Context, req resource.S
 				Description: "The name of the secret.",
 			},
 			"value": schema.StringAttribute{
-				Required:  true,
+				Optional:  true,
 				Sensitive: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
-				Description: "The value of the secret.",
+				Validators: []validator.String{
+					stringvalidator.ExactlyOneOf(path.MatchRoot("value"), path.MatchRoot("value_wo")),
+				},
+				Description: "The value of the secret. It is stored in the Terraform state; use `value_wo` to keep it out. Exactly one of `value` and `value_wo` must be set.",
+			},
+			"value_wo": schema.StringAttribute{
+				Optional:    true,
+				Sensitive:   true,
+				WriteOnly:   true,
+				Description: "The value of the secret, as a write-only argument: it is sent to bunny.net but never stored in the Terraform plan or state. Terraform cannot detect a change to it, so change `value_wo_version` as well to have a new value sent. Exactly one of `value` and `value_wo` must be set.",
+			},
+			"value_wo_version": schema.Int64Attribute{
+				Optional: true,
+				Validators: []validator.Int64{
+					int64validator.AlsoRequires(path.MatchRoot("value_wo")),
+				},
+				Description: "An arbitrary number stored in the state in place of `value_wo`. Change it to have the current `value_wo` sent to bunny.net.",
 			},
 		},
 	}
@@ -108,6 +131,14 @@ func (r *ComputeScriptSecretResource) Create(ctx context.Context, req resource.C
 
 	dataApi := r.convertModelToApi(ctx, dataTf)
 
+	value, diags := r.secretValue(ctx, req.Config, dataTf)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	dataApi.Value = value
+
 	script, err := r.client.GetComputeScript(ctx, dataApi.ScriptId)
 	if err != nil {
 		resp.Diagnostics.AddError("Error finding compute script secret", err.Error())
@@ -119,17 +150,15 @@ func (r *ComputeScriptSecretResource) Create(ctx context.Context, req resource.C
 		return
 	}
 
-	value := dataApi.Value
 	dataApi, err = r.client.CreateComputeScriptSecret(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create compute script secret", err.Error())
 		return
 	}
 
-	dataApi.Value = value
 	tflog.Info(ctx, fmt.Sprintf("created compute script secret %d", dataApi.Id))
 
-	dataTf, diags := r.convertApiToModel(dataApi)
+	dataTf, diags = r.convertApiToModel(dataApi, dataTf)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
 		return
@@ -157,9 +186,7 @@ func (r *ComputeScriptSecretResource) Read(ctx context.Context, req resource.Rea
 		return
 	}
 
-	dataApi.Value = data.Value.ValueString()
-
-	dataTf, diags := r.convertApiToModel(dataApi)
+	dataTf, diags := r.convertApiToModel(dataApi, data)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
 		return
@@ -176,16 +203,24 @@ func (r *ComputeScriptSecretResource) Update(ctx context.Context, req resource.U
 	}
 
 	dataApi := r.convertModelToApi(ctx, data)
+
+	value, diags := r.secretValue(ctx, req.Config, data)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	dataApi.Value = value
+
 	dataApi, err := r.client.UpdateComputeScriptSecret(ctx, dataApi)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating compute script secret", err.Error()))
 		return
 	}
 
-	dataApi.Value = data.Value.ValueString()
 	tflog.Info(ctx, fmt.Sprintf("updated compute script secret %d", dataApi.Id))
 
-	dataTf, diags := r.convertApiToModel(dataApi)
+	dataTf, diags := r.convertApiToModel(dataApi, data)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
 		return
@@ -238,13 +273,32 @@ func (r *ComputeScriptSecretResource) ImportState(ctx context.Context, req resou
 		return
 	}
 
-	dataTf, diags := r.convertApiToModel(dataApi)
+	dataTf, diags := r.convertApiToModel(dataApi, ComputeScriptSecretResourceModel{
+		Value: types.StringValue(dataApi.Value),
+	})
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
 		return
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &dataTf)...)
+}
+
+// secretValue returns the value to send to the API: value_wo when it is
+// configured, value otherwise. A write-only attribute is only present in the
+// configuration, never in the plan or the state.
+func (r *ComputeScriptSecretResource) secretValue(ctx context.Context, config tfsdk.Config, dataTf ComputeScriptSecretResourceModel) (string, diag.Diagnostics) {
+	var valueWo types.String
+	diags := config.GetAttribute(ctx, path.Root("value_wo"), &valueWo)
+	if diags.HasError() {
+		return "", diags
+	}
+
+	if !valueWo.IsNull() {
+		return valueWo.ValueString(), diags
+	}
+
+	return dataTf.Value.ValueString(), diags
 }
 
 func (r *ComputeScriptSecretResource) convertModelToApi(ctx context.Context, dataTf ComputeScriptSecretResourceModel) api.ComputeScriptSecret {
@@ -257,12 +311,17 @@ func (r *ComputeScriptSecretResource) convertModelToApi(ctx context.Context, dat
 	return dataApi
 }
 
-func (r *ComputeScriptSecretResource) convertApiToModel(dataApi api.ComputeScriptSecret) (ComputeScriptSecretResourceModel, diag.Diagnostics) {
+// convertApiToModel takes the secret's value from the plan or the prior state,
+// as the API never returns it. value stays null when value_wo is in use, and
+// value_wo itself is never written to the state.
+func (r *ComputeScriptSecretResource) convertApiToModel(dataApi api.ComputeScriptSecret, prior ComputeScriptSecretResourceModel) (ComputeScriptSecretResourceModel, diag.Diagnostics) {
 	dataTf := ComputeScriptSecretResourceModel{}
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Script = types.Int64Value(dataApi.ScriptId)
 	dataTf.Name = types.StringValue(dataApi.Name)
-	dataTf.Value = types.StringValue(dataApi.Value)
+	dataTf.Value = prior.Value
+	dataTf.ValueWo = types.StringNull()
+	dataTf.ValueWoVersion = prior.ValueWoVersion
 
 	return dataTf, nil
 }
