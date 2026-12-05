@@ -23,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"regexp"
@@ -44,14 +45,16 @@ type PullzoneHostnameResource struct {
 }
 
 type PullzoneHostnameResourceModel struct {
-	Id             types.Int64  `tfsdk:"id"`
-	PullzoneId     types.Int64  `tfsdk:"pullzone"`
-	Name           types.String `tfsdk:"name"`
-	IsInternal     types.Bool   `tfsdk:"is_internal"`
-	TLSEnabled     types.Bool   `tfsdk:"tls_enabled"`
-	ForceSSL       types.Bool   `tfsdk:"force_ssl"`
-	Certificate    types.String `tfsdk:"certificate"`
-	CertificateKey types.String `tfsdk:"certificate_key"`
+	Id                      types.Int64  `tfsdk:"id"`
+	PullzoneId              types.Int64  `tfsdk:"pullzone"`
+	Name                    types.String `tfsdk:"name"`
+	IsInternal              types.Bool   `tfsdk:"is_internal"`
+	TLSEnabled              types.Bool   `tfsdk:"tls_enabled"`
+	ForceSSL                types.Bool   `tfsdk:"force_ssl"`
+	Certificate             types.String `tfsdk:"certificate"`
+	CertificateKey          types.String `tfsdk:"certificate_key"`
+	CertificateKeyWo        types.String `tfsdk:"certificate_key_wo"`
+	CertificateKeyWoVersion types.Int64  `tfsdk:"certificate_key_wo_version"`
 }
 
 func (r *PullzoneHostnameResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -127,7 +130,10 @@ func (r *PullzoneHostnameResource) Schema(ctx context.Context, req resource.Sche
 				},
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
-					stringvalidator.AlsoRequires(path.MatchRoot("certificate_key")),
+					stringvalidator.Any(
+						stringvalidator.AlsoRequires(path.MatchRoot("certificate_key")),
+						stringvalidator.AlsoRequires(path.MatchRoot("certificate_key_wo")),
+					),
 				},
 				MarkdownDescription: `The certificate for the hostname, in PEM format. ***Important***: the Bunny API will not return the certificate data, so you'll have to make sure you're importing the correct certificate.`,
 			},
@@ -142,8 +148,26 @@ func (r *PullzoneHostnameResource) Schema(ctx context.Context, req resource.Sche
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
 					stringvalidator.AlsoRequires(path.MatchRoot("certificate")),
+					stringvalidator.ConflictsWith(path.MatchRoot("certificate_key_wo")),
 				},
-				MarkdownDescription: `The certificate private key for the hostname, in PEM format. ***Important***: the Bunny API will not return the certificate key, so you'll have to make sure you're importing the correct certificate key.`,
+				MarkdownDescription: `The certificate private key for the hostname, in PEM format. It is stored in the Terraform state; use <code>certificate_key_wo</code> to keep it out. ***Important***: the Bunny API will not return the certificate key, so you'll have to make sure you're importing the correct certificate key.`,
+			},
+			"certificate_key_wo": schema.StringAttribute{
+				Optional:  true,
+				Sensitive: true,
+				WriteOnly: true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtLeast(1),
+					stringvalidator.AlsoRequires(path.MatchRoot("certificate")),
+				},
+				MarkdownDescription: `The certificate private key for the hostname, in PEM format, as a write-only argument: it is sent to bunny.net but never stored in the Terraform plan or state. Terraform cannot detect a change to it, so change <code>certificate_key_wo_version</code> as well to have the certificate uploaded again. Conflicts with <code>certificate_key</code>.`,
+			},
+			"certificate_key_wo_version": schema.Int64Attribute{
+				Optional: true,
+				Validators: []validator.Int64{
+					int64validator.AlsoRequires(path.MatchRoot("certificate_key_wo")),
+				},
+				MarkdownDescription: `An arbitrary number stored in the state in place of <code>certificate_key_wo</code>. Change it to have the certificate and the current <code>certificate_key_wo</code> uploaded again.`,
 			},
 		},
 	}
@@ -185,6 +209,15 @@ func (r *PullzoneHostnameResource) Create(ctx context.Context, req resource.Crea
 	pullzoneId := dataApi.PullzoneId
 	certificate := dataApi.Certificate
 	certificateKey := dataApi.CertificateKey
+	certificateKeyWoVersion := dataTf.CertificateKeyWoVersion
+
+	apiCertificateKey, diags := r.certificateKey(ctx, req.Config, dataTf)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	dataApi.CertificateKey = apiCertificateKey
 
 	dataApi, err := r.client.CreatePullzoneHostname(ctx, dataApi)
 	if err != nil {
@@ -213,11 +246,13 @@ func (r *PullzoneHostnameResource) Create(ctx context.Context, req resource.Crea
 	tflog.Info(ctx, fmt.Sprintf("created hostname for pullzone %d", pullzoneId))
 	dataApi.Certificate = certificate
 	dataApi.CertificateKey = certificateKey
-	dataTf, diags := r.convertApiToModel(dataApi)
+	dataTf, diags = r.convertApiToModel(dataApi)
 	if diags != nil {
 		resp.Diagnostics.Append(diags...)
 		return
 	}
+
+	dataTf.CertificateKeyWoVersion = certificateKeyWoVersion
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &dataTf)...)
 }
@@ -249,6 +284,8 @@ func (r *PullzoneHostnameResource) Read(ctx context.Context, req resource.ReadRe
 		return
 	}
 
+	dataTf.CertificateKeyWoVersion = data.CertificateKeyWoVersion
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &dataTf)...)
 }
 
@@ -267,7 +304,23 @@ func (r *PullzoneHostnameResource) Update(ctx context.Context, req resource.Upda
 	}
 	previousDataApi := r.convertModelToApi(ctx, previousData)
 
-	dataApiResult, err := r.client.UpdatePullzoneHostname(ctx, dataApi, previousDataApi)
+	apiCertificateKey, diags := r.certificateKey(ctx, req.Config, data)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	dataApiRequest := dataApi
+	dataApiRequest.CertificateKey = apiCertificateKey
+
+	// UpdatePullzoneHostname only uploads a custom certificate when it differs
+	// from the previous one; a new certificate_key_wo_version asks for the
+	// upload even when the certificate itself is unchanged.
+	if !data.CertificateKeyWoVersion.Equal(previousData.CertificateKeyWoVersion) {
+		previousDataApi.Certificate = ""
+	}
+
+	dataApiResult, err := r.client.UpdatePullzoneHostname(ctx, dataApiRequest, previousDataApi)
 	if err != nil {
 		resp.Diagnostics.Append(diag.NewErrorDiagnostic("Error updating hostname", err.Error()))
 		return
@@ -286,6 +339,8 @@ func (r *PullzoneHostnameResource) Update(ctx context.Context, req resource.Upda
 		resp.Diagnostics.Append(diags...)
 		return
 	}
+
+	dataTf.CertificateKeyWoVersion = data.CertificateKeyWoVersion
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &dataTf)...)
 }
@@ -334,6 +389,23 @@ func (r *PullzoneHostnameResource) ImportState(ctx context.Context, req resource
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &dataTf)...)
+}
+
+// certificateKey returns the key to send to the API: certificate_key_wo when
+// it is set, otherwise certificate_key. Write-only attributes are only
+// present in the config.
+func (r *PullzoneHostnameResource) certificateKey(ctx context.Context, config tfsdk.Config, dataTf PullzoneHostnameResourceModel) (string, diag.Diagnostics) {
+	var certificateKeyWo types.String
+	diags := config.GetAttribute(ctx, path.Root("certificate_key_wo"), &certificateKeyWo)
+	if diags.HasError() {
+		return "", diags
+	}
+
+	if !certificateKeyWo.IsNull() {
+		return certificateKeyWo.ValueString(), diags
+	}
+
+	return dataTf.CertificateKey.ValueString(), diags
 }
 
 func (r *PullzoneHostnameResource) convertModelToApi(ctx context.Context, dataTf PullzoneHostnameResourceModel) api.PullzoneHostname {

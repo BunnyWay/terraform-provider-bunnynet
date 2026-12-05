@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
 const configPullzoneHostnameTest = `
@@ -66,6 +67,47 @@ func TestAccPullzoneHostnameResource(t *testing.T) {
 				// workaround for tests with ExpectError
 				// {@see https://github.com/hashicorp/terraform-plugin-sdk/issues/609#issuecomment-1101251674}
 				Config: fmt.Sprintf(configPullzoneHostnameTest, testKey, testKey, false, false),
+			},
+		},
+	})
+}
+
+const configPullzoneHostnameCertificateKeyTest = `
+resource "bunnynet_pullzone_hostname" "test" {
+  pullzone    = 1
+  name        = "test-acceptance.terraform.internal"
+  tls_enabled = true
+  %s
+}
+`
+
+func TestAccPullzoneHostnameResourceCertificateKeyValidation(t *testing.T) {
+	config := func(attributes string) string {
+		return fmt.Sprintf(configPullzoneHostnameCertificateKeyTest, attributes)
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfversion.Version1_11_0),
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:      config("certificate = \"a\"\n  certificate_key = \"b\"\n  certificate_key_wo = \"c\""),
+				ExpectError: regexp.MustCompile(`Attribute "certificate_key_wo" cannot be specified when "certificate_key" is\s+specified`),
+			},
+			{
+				Config:      config("certificate = \"a\""),
+				ExpectError: regexp.MustCompile(`Attribute "certificate_key_wo" must be specified when "certificate" is\s+specified`),
+			},
+			{
+				Config:      config("certificate_key_wo = \"c\""),
+				ExpectError: regexp.MustCompile(`Attribute "certificate" must be specified when "certificate_key_wo" is\s+specified`),
+			},
+			{
+				Config:      config("certificate = \"a\"\n  certificate_key = \"b\"\n  certificate_key_wo_version = 1"),
+				ExpectError: regexp.MustCompile(`Attribute "certificate_key_wo" must be specified when\s+"certificate_key_wo_version" is specified`),
 			},
 		},
 	})
