@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Fixed
+- action `url_cache_purge`: do not log the purged URL, as it can be sensitive;
+
 ## 0.21.0 - 2026-12-01
 
 ### Security fix

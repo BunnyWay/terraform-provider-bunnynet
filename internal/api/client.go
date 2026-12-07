@@ -202,7 +202,7 @@ func NewClient(apiKey string, apiUrl string, streamApiUrl string, userAgent stri
 }
 
 func httpDoWithRetry(ctx context.Context, req *http.Request) (*http.Response, error) {
-	urlStr := req.URL.String()
+	urlStr := fmt.Sprintf("%s://%s%s", req.URL.Scheme, req.URL.Host, req.URL.Path)
 
 	for attempt, delay := range retryDelays {
 		resp, err := httpClient.Do(req)
