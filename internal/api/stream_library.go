@@ -80,7 +80,12 @@ func (c *Client) GetStreamLibrary(ctx context.Context, id int64) (StreamLibrary,
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get stream library failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -285,7 +290,12 @@ func (c *Client) DeleteStreamLibrary(ctx context.Context, id int64) error {
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete stream library failed with " + resp.Status)
 	}
 
 	return nil
@@ -308,7 +318,12 @@ func (c *Client) streamLibraryRefererAddRemove(ctx context.Context, id int64, ho
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("StreamLibrary %d %s%sReferrer failed: %s", id, method, refType, resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return fmt.Errorf("StreamLibrary %d %s%sReferrer failed with %s", id, method, refType, resp.Status)
 	}
 
 	return nil

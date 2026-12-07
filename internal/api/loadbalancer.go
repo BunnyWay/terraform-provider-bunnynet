@@ -103,7 +103,12 @@ func (c *Client) GetLoadbalancer(ctx context.Context, id int64) (Loadbalancer, e
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get loadbalancer failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -229,7 +234,12 @@ func (c *Client) DeleteLoadbalancer(ctx context.Context, id int64) error {
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete loadbalancer failed with " + resp.Status)
 	}
 
 	return nil
@@ -358,7 +368,12 @@ func (c *Client) DeleteLoadbalancerGroup(ctx context.Context, loadbalancerId int
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete loadbalancer group failed with " + resp.Status)
 	}
 
 	return nil
@@ -486,7 +501,12 @@ func (c *Client) DeleteLoadbalancerOrigin(ctx context.Context, loadbalancerId in
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete loadbalancer origin failed with " + resp.Status)
 	}
 
 	return nil

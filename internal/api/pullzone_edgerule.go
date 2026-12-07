@@ -67,7 +67,7 @@ func (c *Client) CreatePullzoneEdgerule(ctx context.Context, data PullzoneEdgeru
 			return PullzoneEdgerule{}, err
 		}
 
-		return PullzoneEdgerule{}, errors.New(resp.Status)
+		return PullzoneEdgerule{}, errors.New("create pullzone edgerule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -116,7 +116,12 @@ func (c *Client) DeletePullzoneEdgerule(ctx context.Context, pullzoneId int64, g
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete pullzone edgerule failed with " + resp.Status)
 	}
 
 	return nil

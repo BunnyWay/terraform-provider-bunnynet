@@ -43,7 +43,12 @@ func (c *Client) GetDatabase(ctx context.Context, id string) (Database, error) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data.Database, errors.New(resp.Status)
+		err := extractDatabaseErrorMessage(resp)
+		if err != nil {
+			return data.Database, err
+		}
+
+		return data.Database, errors.New("get database failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -124,7 +129,11 @@ func (c *Client) UpdateDatabase(ctx context.Context, data Database) (Database, e
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		// @TODO extract error message
+		err := extractDatabaseErrorMessage(resp)
+		if err != nil {
+			return Database{}, err
+		}
+
 		return Database{}, errors.New("update database failed with " + resp.Status)
 	}
 
@@ -146,7 +155,12 @@ func (c *Client) DeleteDatabase(ctx context.Context, id string) error {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return errors.New(resp.Status)
+		err := extractDatabaseErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete database failed with " + resp.Status)
 	}
 
 	return nil

@@ -34,6 +34,11 @@ func (c *Client) GetRegions(ctx context.Context) ([]Region, error) {
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return []Region{}, err
+		}
+
 		return []Region{}, errors.New(resp.Status)
 	}
 

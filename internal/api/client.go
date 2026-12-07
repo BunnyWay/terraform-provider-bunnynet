@@ -161,7 +161,12 @@ func (c *Client) getJWTToken(ctx context.Context) (string, error) {
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return "", errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return "", err
+		}
+
+		return "", errors.New("JWT exchange failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)

@@ -213,6 +213,11 @@ func (c *Client) GetComputeContainerApp(ctx context.Context, id string) (Compute
 	}
 
 	if resp.StatusCode != http.StatusOK {
+		err := extractMCErrorMessage(resp)
+		if err != nil {
+			return ComputeContainerApp{}, err
+		}
+
 		return ComputeContainerApp{}, errors.New(resp.Status)
 	}
 
@@ -397,6 +402,11 @@ func (c *Client) DeleteComputeContainerApp(ctx context.Context, id string) error
 	}
 
 	if resp.StatusCode != http.StatusOK {
+		err := extractMCErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
 		return errors.New(resp.Status)
 	}
 

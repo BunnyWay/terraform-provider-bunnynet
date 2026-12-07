@@ -214,7 +214,12 @@ func (c *Client) GetPullzone(ctx context.Context, id int64) (Pullzone, error) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get pullzone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -250,7 +255,12 @@ func (c *Client) GetPullzoneIdByName(ctx context.Context, name string) (int64, e
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return 0, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return 0, err
+		}
+
+		return 0, errors.New("search pullzone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -378,7 +388,12 @@ func (c *Client) DeletePullzone(ctx context.Context, id int64) error {
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete pullzone failed with " + resp.Status)
 	}
 
 	return nil

@@ -41,7 +41,8 @@ func extractDatabaseErrorMessage(resp *http.Response) error {
 
 	_ = resp.Body.Close() // @TODO check if still needed
 	var responseObj struct {
-		Message string `json:"error"`
+		Error   string `json:"error"`
+		Message string `json:"message"`
 	}
 
 	err = json.Unmarshal(bodyResp, &responseObj)
@@ -49,7 +50,11 @@ func extractDatabaseErrorMessage(resp *http.Response) error {
 		return nil
 	}
 
-	return errors.New(responseObj.Message)
+	if responseObj.Message != "" {
+		return errors.New(responseObj.Message)
+	}
+
+	return errors.New(responseObj.Error)
 }
 
 func extractMCErrorMessage(resp *http.Response) error {
@@ -77,12 +82,19 @@ func extractMCErrorMessage(resp *http.Response) error {
 
 	{
 		var responseObj struct {
-			Detail string `json:"detail"`
+			Detail  string `json:"detail"`
+			Message string `json:"message"`
 		}
 
 		err = json.Unmarshal(bodyResp, &responseObj)
-		if err == nil && len(responseObj.Detail) > 0 {
-			return errors.New(responseObj.Detail)
+		if err == nil {
+			if responseObj.Message != "" {
+				return errors.New(responseObj.Message)
+			}
+
+			if responseObj.Detail != "" {
+				return errors.New(responseObj.Detail)
+			}
 		}
 	}
 
@@ -112,6 +124,7 @@ func extractShieldErrorMessage(resp *http.Response) error {
 			ErrorKey string `json:"errorKey"`
 		} `json:"errorResponse"`
 		ErrorKey string `json:"errorKey"`
+		Message  string `json:"message"`
 	}
 
 	err = json.Unmarshal(bodyResp, &responseObj)
@@ -140,6 +153,8 @@ func extractShieldErrorMessage(resp *http.Response) error {
 		return ErrNotFound
 	case "not_found.access_list":
 		return ErrNotFound
+	case "scopedApiKey.forbidden":
+		return errors.New(responseObj.Message)
 	}
 
 	return errors.New(errorKey)

@@ -68,7 +68,12 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get dnszone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -107,7 +112,12 @@ func (c *Client) GetDnsZoneByDomain(ctx context.Context, domain string) (DnsZone
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("list dnszones failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -141,7 +151,7 @@ func (c *Client) GetDnsZoneByDomain(ctx context.Context, domain string) (DnsZone
 		}
 	}
 
-	return data, fmt.Errorf("DNS zone \"%s\" not found", domain)
+	return data, fmt.Errorf("dnszone \"%s\" not found", domain)
 }
 
 func (c *Client) CreateDnsZone(ctx context.Context, data DnsZone) (DnsZone, error) {
@@ -166,7 +176,7 @@ func (c *Client) CreateDnsZone(ctx context.Context, data DnsZone) (DnsZone, erro
 			return DnsZone{}, err
 		}
 
-		return DnsZone{}, errors.New("create DNS zone failed with " + resp.Status)
+		return DnsZone{}, errors.New("create dnszone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -223,7 +233,7 @@ func (c *Client) UpdateDnsZone(ctx context.Context, dataApi DnsZone) (DnsZone, e
 			return DnsZone{}, err
 		}
 
-		return DnsZone{}, errors.New("update DNS zone failed with " + resp.Status)
+		return DnsZone{}, errors.New("update dnszone failed with " + resp.Status)
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request
@@ -263,7 +273,12 @@ func (c *Client) DeleteDnsZone(ctx context.Context, id int64) error {
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete dnszone failed with " + resp.Status)
 	}
 
 	return nil

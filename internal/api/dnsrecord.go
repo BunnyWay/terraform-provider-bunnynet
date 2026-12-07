@@ -85,7 +85,7 @@ func (c *Client) CreateDnsRecord(ctx context.Context, data DnsRecord) (DnsRecord
 			return DnsRecord{}, err
 		}
 
-		return DnsRecord{}, errors.New("create DNS record failed with " + resp.Status)
+		return DnsRecord{}, errors.New("create dnsrecord failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -128,7 +128,7 @@ func (c *Client) UpdateDnsRecord(ctx context.Context, dataApi DnsRecord) (DnsRec
 		if err != nil {
 			return DnsRecord{}, err
 		} else {
-			return DnsRecord{}, errors.New("update DNS record failed with " + resp.Status)
+			return DnsRecord{}, errors.New("update dnsrecord failed with " + resp.Status)
 		}
 	}
 
@@ -154,7 +154,12 @@ func (c *Client) DeleteDnsRecord(ctx context.Context, zoneId int64, id int64) er
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete dnsrecord failed with " + resp.Status)
 	}
 
 	return nil

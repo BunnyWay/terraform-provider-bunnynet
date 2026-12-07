@@ -111,7 +111,12 @@ func (c *Client) CreateStorageFile(ctx context.Context, data StorageFile) (Stora
 	utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusCreated {
-		return StorageFile{}, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return StorageFile{}, err
+		}
+
+		return StorageFile{}, errors.New("create storage file failed with " + resp.Status)
 	}
 
 	return c.GetStorageFile(ctx, data.Zone, data.Path)
@@ -139,7 +144,12 @@ func (c *Client) DeleteStorageFile(ctx context.Context, zoneId int64, path strin
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete storage file failed with " + resp.Status)
 	}
 
 	return nil

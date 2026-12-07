@@ -35,6 +35,11 @@ func (c *Client) GetComputeScriptSecretByName(ctx context.Context, scriptId int6
 	}
 
 	if resp.StatusCode != http.StatusOK {
+		err = extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
 		return data, errors.New(resp.Status)
 	}
 
@@ -93,6 +98,7 @@ func (c *Client) createComputeScriptSecret(ctx context.Context, scriptId int64, 
 		if err != nil {
 			return dataApiResult, err
 		}
+
 		return dataApiResult, errors.New(resp.Status)
 	}
 
@@ -140,6 +146,7 @@ func (c *Client) updateComputeScriptSecret(ctx context.Context, scriptId int64, 
 		if err != nil {
 			return err
 		}
+
 		return errors.New(resp.Status)
 	}
 
@@ -159,6 +166,11 @@ func (c *Client) DeleteComputeScriptSecret(ctx context.Context, scriptId int64, 
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
+		err = extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
 		return errors.New(resp.Status)
 	}
 

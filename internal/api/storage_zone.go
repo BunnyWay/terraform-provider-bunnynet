@@ -43,7 +43,12 @@ func (c *Client) GetStorageZone(ctx context.Context, id int64) (StorageZone, err
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get storage zone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -158,7 +163,12 @@ func (c *Client) DeleteStorageZone(ctx context.Context, id int64) error {
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete storage zone failed with " + resp.Status)
 	}
 
 	return nil

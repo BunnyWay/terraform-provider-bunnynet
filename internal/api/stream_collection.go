@@ -39,7 +39,12 @@ func (c *Client) GetStreamCollection(ctx context.Context, libraryId int64, id st
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get stream collection failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -153,7 +158,12 @@ func (c *Client) DeleteStreamCollection(ctx context.Context, libraryId int64, id
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete stream collection failed with " + resp.Status)
 	}
 
 	return nil

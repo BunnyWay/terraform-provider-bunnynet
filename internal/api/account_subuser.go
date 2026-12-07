@@ -38,7 +38,12 @@ func (c *Client) GetAccountSubuser(ctx context.Context, id string) (AccountSubus
 	}
 
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get account sub-user failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -76,7 +81,12 @@ func (c *Client) GetAccountSubuserByEmail(ctx context.Context, email string) (Ac
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return AccountSubuser{}, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return AccountSubuser{}, err
+		}
+
+		return AccountSubuser{}, errors.New("list account sub-user failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -181,7 +191,12 @@ func (c *Client) DeleteAccountSubuser(ctx context.Context, id string) error {
 	}
 
 	if resp.StatusCode != http.StatusNoContent {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete account sub-user failed with " + resp.Status)
 	}
 
 	return nil

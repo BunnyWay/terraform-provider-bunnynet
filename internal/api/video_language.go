@@ -44,7 +44,12 @@ func (c *Client) GetVideoLanguages(ctx context.Context) ([]VideoLanguage, error)
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return []VideoLanguage{}, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return []VideoLanguage{}, err
+		}
+
+		return []VideoLanguage{}, errors.New("get videolibrary languages failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)

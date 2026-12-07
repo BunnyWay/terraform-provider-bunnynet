@@ -35,6 +35,11 @@ func (c *Client) GetComputeScriptActiveRelease(ctx context.Context, scriptId int
 	}
 
 	if resp.StatusCode != http.StatusOK {
+		err = extractErrorMessage(resp)
+		if err != nil {
+			return response, err
+		}
+
 		return response, errors.New(resp.Status)
 	}
 

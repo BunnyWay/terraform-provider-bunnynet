@@ -32,6 +32,11 @@ func (c *Client) GetComputeScriptVariableByName(ctx context.Context, scriptId in
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
+		err = extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
 		return data, errors.New(resp.Status)
 	}
 
@@ -74,6 +79,11 @@ func (c *Client) GetComputeScriptVariable(ctx context.Context, scriptId int64, i
 	}
 
 	if resp.StatusCode != http.StatusOK {
+		err = extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
 		return data, errors.New(resp.Status)
 	}
 
@@ -123,6 +133,7 @@ func (c *Client) createComputeScriptVariable(ctx context.Context, scriptId int64
 		if err != nil {
 			return dataApiResult, err
 		}
+
 		return dataApiResult, errors.New(resp.Status)
 	}
 
@@ -171,6 +182,7 @@ func (c *Client) updateComputeScriptVariable(ctx context.Context, scriptId int64
 		if err != nil {
 			return err
 		}
+
 		return errors.New(resp.Status)
 	}
 
@@ -194,6 +206,7 @@ func (c *Client) DeleteComputeScriptVariable(ctx context.Context, scriptId int64
 		if err != nil {
 			return err
 		}
+
 		return errors.New(resp.Status)
 	}
 

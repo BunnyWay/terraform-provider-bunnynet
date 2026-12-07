@@ -59,7 +59,12 @@ func (c *Client) GetStreamVideo(ctx context.Context, libraryId int64, id string)
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return data, errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return data, err
+		}
+
+		return data, errors.New("get stream video failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -132,7 +137,12 @@ func (c *Client) DeleteStreamVideo(ctx context.Context, libraryId int64, id stri
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return errors.New(resp.Status)
+		err := extractErrorMessage(resp)
+		if err != nil {
+			return err
+		}
+
+		return errors.New("delete stream video failed with " + resp.Status)
 	}
 
 	return nil
