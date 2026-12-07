@@ -248,7 +248,7 @@ func (r *ComputeScriptSecretResource) ImportState(ctx context.Context, req resou
 }
 
 func (r *ComputeScriptSecretResource) convertModelToApi(ctx context.Context, dataTf ComputeScriptSecretResourceModel) api.ComputeScriptSecret {
-	dataApi := api.ComputeScriptSecret{}
+	var dataApi api.ComputeScriptSecret
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.ScriptId = dataTf.Script.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -258,7 +258,7 @@ func (r *ComputeScriptSecretResource) convertModelToApi(ctx context.Context, dat
 }
 
 func (r *ComputeScriptSecretResource) convertApiToModel(dataApi api.ComputeScriptSecret) (ComputeScriptSecretResourceModel, diag.Diagnostics) {
-	dataTf := ComputeScriptSecretResourceModel{}
+	var dataTf ComputeScriptSecretResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Script = types.Int64Value(dataApi.ScriptId)
 	dataTf.Name = types.StringValue(dataApi.Name)

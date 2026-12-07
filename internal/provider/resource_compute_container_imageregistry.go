@@ -226,7 +226,7 @@ func (r *ComputeContainerImageregistryResource) ImportState(ctx context.Context,
 }
 
 func (r *ComputeContainerImageregistryResource) convertModelToApi(ctx context.Context, dataTf ComputeContainerImageregistryResourceModel) api.ComputeContainerImageregistry {
-	dataApi := api.ComputeContainerImageregistry{}
+	var dataApi api.ComputeContainerImageregistry
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.DisplayName = dataTf.Registry.ValueString()
 	dataApi.UserName = dataTf.Username.ValueString()
@@ -248,7 +248,7 @@ func (r *ComputeContainerImageregistryResource) convertModelToApi(ctx context.Co
 }
 
 func (r *ComputeContainerImageregistryResource) convertApiToModel(dataApi api.ComputeContainerImageregistry) (ComputeContainerImageregistryResourceModel, diag.Diagnostics) {
-	dataTf := ComputeContainerImageregistryResourceModel{}
+	var dataTf ComputeContainerImageregistryResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Username = types.StringValue(dataApi.UserName)
 	dataTf.Token = types.StringValue(dataApi.Token)

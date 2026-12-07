@@ -507,7 +507,8 @@ func (r *DnsRecordResource) ImportState(ctx context.Context, req resource.Import
 }
 
 func (r *DnsRecordResource) convertModelToApi(ctx context.Context, dataTf DnsRecordResourceModel) (api.DnsRecord, diag.Diagnostics) {
-	dataApi := api.DnsRecord{}
+	var dataApi api.DnsRecord
+
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.Zone = dataTf.Zone.ValueInt64()
 	dataApi.Type = mapValueToKey(dnsRecordTypeMap, dataTf.Type.ValueString())
@@ -534,7 +535,7 @@ func (r *DnsRecordResource) convertModelToApi(ctx context.Context, dataTf DnsRec
 	if dataTf.Type.ValueString() == "Script" {
 		value, err := strconv.ParseInt(dataApi.Value, 10, 64)
 		if err != nil {
-			diags := diag.Diagnostics{}
+			var diags diag.Diagnostics
 			diags.AddAttributeError(path.Root("value"), "Invalid attribute value", "For \"Script\" records, the value must be a script ID.")
 
 			return dataApi, diags
@@ -547,7 +548,7 @@ func (r *DnsRecordResource) convertModelToApi(ctx context.Context, dataTf DnsRec
 }
 
 func dnsRecordApiToTf(ctx context.Context, dataApi api.DnsRecord) (DnsRecordResourceModel, diag.Diagnostics) {
-	dataTf := DnsRecordResourceModel{}
+	var dataTf DnsRecordResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Zone = types.Int64Value(dataApi.Zone)
 	dataTf.Type = types.StringValue(mapKeyToValue(dnsRecordTypeMap, dataApi.Type))
@@ -582,10 +583,10 @@ func dnsRecordApiToTf(ctx context.Context, dataApi api.DnsRecord) (DnsRecordReso
 		} else {
 			pullzoneId, err := strconv.ParseInt(dataApi.LinkName, 10, 64)
 			if err != nil {
-				diags := diag.Diagnostics{}
+				var diags diag.Diagnostics
 				diags.AddAttributeError(path.Root("pullzone_id"), "Invalid attribute value", err.Error())
 
-				return DnsRecordResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			dataTf.PullzoneId = types.Int64Value(pullzoneId)

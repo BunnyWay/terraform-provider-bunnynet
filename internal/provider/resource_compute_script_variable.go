@@ -251,7 +251,7 @@ func (r *ComputeScriptVariableResource) ImportState(ctx context.Context, req res
 }
 
 func (r *ComputeScriptVariableResource) convertModelToApi(ctx context.Context, dataTf ComputeScriptVariableResourceModel) api.ComputeScriptVariable {
-	dataApi := api.ComputeScriptVariable{}
+	var dataApi api.ComputeScriptVariable
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.ScriptId = dataTf.Script.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -262,7 +262,7 @@ func (r *ComputeScriptVariableResource) convertModelToApi(ctx context.Context, d
 }
 
 func (r *ComputeScriptVariableResource) convertApiToModel(dataApi api.ComputeScriptVariable) (ComputeScriptVariableResourceModel, diag.Diagnostics) {
-	dataTf := ComputeScriptVariableResourceModel{}
+	var dataTf ComputeScriptVariableResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Script = types.Int64Value(dataApi.ScriptId)
 	dataTf.Name = types.StringValue(dataApi.Name)

@@ -673,7 +673,7 @@ func (r *PullzoneShieldResource) ImportState(ctx context.Context, req resource.I
 }
 
 func (r *PullzoneShieldResource) convertModelToApi(ctx context.Context, dataTf PullzoneShieldResourceModel) api.PullzoneShield {
-	dataApi := api.PullzoneShield{}
+	var dataApi api.PullzoneShield
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.PullzoneId = dataTf.PullzoneId.ValueInt64()
 	dataApi.PlanType = mapValueToKey(pullzoneshieldresourcevalidator.PlanTypeMap, dataTf.Tier.ValueString())
@@ -851,7 +851,7 @@ func (r *PullzoneShieldResource) convertModelToApi(ctx context.Context, dataTf P
 }
 
 func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (PullzoneShieldResourceModel, diag.Diagnostics) {
-	dataTf := PullzoneShieldResourceModel{}
+	var dataTf PullzoneShieldResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.PullzoneId = types.Int64Value(dataApi.PullzoneId)
 	dataTf.Tier = types.StringValue(mapKeyToValue(pullzoneshieldresourcevalidator.PlanTypeMap, dataApi.PlanType))
@@ -870,7 +870,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 			})
 
 			if diags != nil {
-				return PullzoneShieldResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			setValues = append(setValues, obj)
@@ -878,7 +878,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		accessListsSet, diags := types.SetValue(types.ObjectType{AttrTypes: pullzoneShieldAccessListType}, setValues)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.AccessList = accessListsSet
@@ -908,7 +908,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 				})
 
 				if diags != nil {
-					return PullzoneShieldResourceModel{}, diags
+					return dataTf, diags
 				}
 
 				overrides = append(overrides, overrideObj)
@@ -916,7 +916,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 			overridesList, diags := types.ListValue(pullzoneShieldBotCategorizationOverrideType, overrides)
 			if diags != nil {
-				return PullzoneShieldResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			obj, diags := types.ObjectValue(pullzoneShieldBotCategorizationType.AttrTypes, map[string]attr.Value{
@@ -926,7 +926,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 			})
 
 			if diags != nil {
-				return PullzoneShieldResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			values = append(values, obj)
@@ -941,7 +941,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		list, diags := types.ListValue(pullzoneShieldBotCategorizationType, values)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.BotCategorization = list
@@ -963,7 +963,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 			obj, diags := types.ObjectValue(pullzoneShieldBotDetectionType, values)
 			if diags != nil {
-				return PullzoneShieldResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			dataTf.BotDetection = obj
@@ -979,7 +979,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		obj, diags := types.ObjectValue(pullzoneShieldDdosType, values)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.DDoS = obj
@@ -1001,7 +1001,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		excludedSet, diags := types.SetValue(types.StringType, headerValues)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		// allowed_http_versions
@@ -1012,7 +1012,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		allowedHttpVersionsSet, diags := types.SetValue(types.StringType, allowedHttpVersionsValues)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		// allowed_http_methods
@@ -1023,7 +1023,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		allowedHttpMethodsSet, diags := types.SetValue(types.StringType, allowedHttpMethodsValues)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		// allowed_request_content_types
@@ -1034,19 +1034,19 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		allowedRequestContentTypesSet, diags := types.SetValue(types.StringType, allowedRequestContentTypesValues)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		// rules_disabled
 		rulesDisabled, diags := utils.ConvertStringSliceToSet(dataApi.WafRulesDisabled)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		// rules_logonly
 		rulesLogonly, diags := utils.ConvertStringSliceToSet(dataApi.WafRulesLogonly)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		values := map[string]attr.Value{
@@ -1069,7 +1069,7 @@ func (r *PullzoneShieldResource) convertApiToModel(dataApi api.PullzoneShield) (
 
 		obj, diags := types.ObjectValue(pullzoneShieldWafType, values)
 		if diags != nil {
-			return PullzoneShieldResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.WAF = obj

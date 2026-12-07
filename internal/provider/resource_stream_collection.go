@@ -215,7 +215,7 @@ func (r *StreamCollectionResource) ImportState(ctx context.Context, req resource
 }
 
 func (r *StreamCollectionResource) convertModelToApi(ctx context.Context, dataTf StreamCollectionResourceModel) api.StreamCollection {
-	dataApi := api.StreamCollection{}
+	var dataApi api.StreamCollection
 	dataApi.Id = dataTf.Id.ValueString()
 	dataApi.LibraryId = dataTf.Library.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -224,7 +224,7 @@ func (r *StreamCollectionResource) convertModelToApi(ctx context.Context, dataTf
 }
 
 func (r *StreamCollectionResource) convertApiToModel(dataApi api.StreamCollection) (StreamCollectionResourceModel, diag.Diagnostics) {
-	dataTf := StreamCollectionResourceModel{}
+	var dataTf StreamCollectionResourceModel
 	dataTf.Id = types.StringValue(dataApi.Id)
 	dataTf.Library = types.Int64Value(dataApi.LibraryId)
 	dataTf.Name = types.StringValue(dataApi.Name)

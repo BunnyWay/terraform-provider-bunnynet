@@ -44,18 +44,20 @@ type PullzoneEdgeruleTrigger struct {
 }
 
 func (c *Client) CreatePullzoneEdgerule(ctx context.Context, data PullzoneEdgerule) (PullzoneEdgerule, error) {
+	var dataApiResult PullzoneEdgerule
+
 	if data.PullzoneId == 0 {
-		return PullzoneEdgerule{}, errors.New("pullzone is required")
+		return dataApiResult, errors.New("pullzone is required")
 	}
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return PullzoneEdgerule{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/pullzone/%d/edgerules/addOrUpdate", data.PullzoneId), body)
 	if err != nil {
-		return PullzoneEdgerule{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -64,18 +66,17 @@ func (c *Client) CreatePullzoneEdgerule(ctx context.Context, data PullzoneEdgeru
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return PullzoneEdgerule{}, err
+			return dataApiResult, err
 		}
 
-		return PullzoneEdgerule{}, errors.New("create pullzone edgerule failed with " + resp.Status)
+		return dataApiResult, errors.New("create pullzone edgerule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneEdgerule{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := PullzoneEdgerule{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err

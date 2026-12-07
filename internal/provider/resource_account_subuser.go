@@ -260,7 +260,7 @@ func (r *AccountSubuserResource) ImportState(ctx context.Context, req resource.I
 }
 
 func (r *AccountSubuserResource) convertModelToApi(ctx context.Context, dataTf AccountSubuserResourceModel) api.AccountSubuser {
-	dataApi := api.AccountSubuser{}
+	var dataApi api.AccountSubuser
 	dataApi.Id = dataTf.Id.ValueString()
 	dataApi.Firstname = dataTf.Firstname.ValueString()
 	dataApi.Lastname = dataTf.Lastname.ValueString()
@@ -279,7 +279,7 @@ func (r *AccountSubuserResource) convertModelToApi(ctx context.Context, dataTf A
 }
 
 func (r *AccountSubuserResource) convertApiToModel(dataApi api.AccountSubuser) (AccountSubuserResourceModel, diag.Diagnostics) {
-	dataTf := AccountSubuserResourceModel{}
+	var dataTf AccountSubuserResourceModel
 	dataTf.Id = types.StringValue(dataApi.Id)
 	dataTf.Firstname = types.StringValue(dataApi.Firstname)
 	dataTf.Lastname = types.StringValue(dataApi.Lastname)

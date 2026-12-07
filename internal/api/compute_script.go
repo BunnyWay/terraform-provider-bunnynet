@@ -132,7 +132,7 @@ func (c *Client) CreateComputeScript(ctx context.Context, dataApi ComputeScript)
 
 	err = c.setComputeScriptCode(ctx, dataApiResult.Id, dataApi.Content)
 	if err != nil {
-		return ComputeScript{}, err
+		return dataApiResult, err
 	}
 
 	// @TODO should we publish the script on creation?
@@ -223,7 +223,7 @@ func (c *Client) UpdateComputeScript(ctx context.Context, data ComputeScript, pr
 	if data.Content != previousData.Content {
 		err := c.setComputeScriptCode(ctx, id, data.Content)
 		if err != nil {
-			return ComputeScript{}, err
+			return data, err
 		}
 
 		// publish script

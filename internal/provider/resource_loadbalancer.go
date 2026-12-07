@@ -227,7 +227,7 @@ func (r *LoadbalancerResource) ImportState(ctx context.Context, req resource.Imp
 }
 
 func (r *LoadbalancerResource) convertModelToApi(ctx context.Context, dataTf LoadbalancerResourceModel) api.Loadbalancer {
-	dataApi := api.Loadbalancer{}
+	var dataApi api.Loadbalancer
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
 	dataApi.Method = mapValueToKey(loadbalancerMethodMap, dataTf.Method.ValueString())
@@ -237,7 +237,7 @@ func (r *LoadbalancerResource) convertModelToApi(ctx context.Context, dataTf Loa
 }
 
 func (r *LoadbalancerResource) convertApiToModel(dataApi api.Loadbalancer) (LoadbalancerResourceModel, diag.Diagnostics) {
-	dataTf := LoadbalancerResourceModel{}
+	var dataTf LoadbalancerResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Name = types.StringValue(dataApi.Name)
 	dataTf.Method = types.StringValue(mapKeyToValue(loadbalancerMethodMap, dataApi.Method))

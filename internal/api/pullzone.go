@@ -202,6 +202,7 @@ func (c *Client) GetPullzone(ctx context.Context, id int64) (Pullzone, error) {
 	}
 
 	var data Pullzone
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/pullzone/%d", id), nil)
 	if err != nil {
 		return data, err
@@ -285,6 +286,8 @@ func (c *Client) GetPullzoneIdByName(ctx context.Context, name string) (int64, e
 }
 
 func (c *Client) CreatePullzone(ctx context.Context, data Pullzone) (Pullzone, error) {
+	var dataApiResult Pullzone
+
 	switch data.OriginType {
 	case PullzoneOriginTypeComputeScript:
 		data.OriginUrl = PullzoneOriginUrlForComputeScript
@@ -294,12 +297,12 @@ func (c *Client) CreatePullzone(ctx context.Context, data Pullzone) (Pullzone, e
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return Pullzone{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/pullzone", body)
 	if err != nil {
-		return Pullzone{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -307,18 +310,17 @@ func (c *Client) CreatePullzone(ctx context.Context, data Pullzone) (Pullzone, e
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return Pullzone{}, err
+			return dataApiResult, err
 		}
 
-		return Pullzone{}, errors.New("create pullzone failed with " + resp.Status)
+		return dataApiResult, errors.New("create pullzone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return Pullzone{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := Pullzone{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err

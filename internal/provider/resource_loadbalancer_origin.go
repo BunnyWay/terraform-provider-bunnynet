@@ -375,7 +375,7 @@ func (r *LoadbalancerOriginResource) ImportState(ctx context.Context, req resour
 }
 
 func (r *LoadbalancerOriginResource) convertModelToApi(ctx context.Context, dataTf LoadbalancerOriginResourceModel) api.LoadbalancerOrigin {
-	dataApi := api.LoadbalancerOrigin{}
+	var dataApi api.LoadbalancerOrigin
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.LoadbalancerId = dataTf.LoadbalancerId.ValueInt64()
 	dataApi.GroupId = dataTf.GroupId.ValueInt64()
@@ -412,7 +412,7 @@ func (r *LoadbalancerOriginResource) convertModelToApi(ctx context.Context, data
 }
 
 func (r *LoadbalancerOriginResource) convertApiToModel(dataApi api.LoadbalancerOrigin) (LoadbalancerOriginResourceModel, diag.Diagnostics) {
-	dataTf := LoadbalancerOriginResourceModel{}
+	var dataTf LoadbalancerOriginResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.LoadbalancerId = types.Int64Value(dataApi.LoadbalancerId)
 	dataTf.GroupId = types.Int64Value(dataApi.GroupId)

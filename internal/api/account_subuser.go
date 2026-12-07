@@ -110,14 +110,16 @@ func (c *Client) GetAccountSubuserByEmail(ctx context.Context, email string) (Ac
 }
 
 func (c *Client) CreateAccountSubuser(ctx context.Context, data AccountSubuser) (AccountSubuser, error) {
+	var dataApiResult AccountSubuser
+
 	body, err := json.Marshal(data)
 	if err != nil {
-		return AccountSubuser{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doJWTRequest(ctx, http.MethodPost, "/team/member", body)
 	if err != nil {
-		return AccountSubuser{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -125,21 +127,20 @@ func (c *Client) CreateAccountSubuser(ctx context.Context, data AccountSubuser) 
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return AccountSubuser{}, err
+			return dataApiResult, err
 		}
 
-		return AccountSubuser{}, errors.New("create account sub-user failed with " + resp.Status)
+		return dataApiResult, errors.New("create account sub-user failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return AccountSubuser{}, err
+		return dataApiResult, err
 	}
 
-	var dataApiResult AccountSubuser
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
-		return AccountSubuser{}, err
+		return dataApiResult, err
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request

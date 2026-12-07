@@ -317,7 +317,7 @@ func (r *LoadbalancerGroupResource) ImportState(ctx context.Context, req resourc
 }
 
 func (r *LoadbalancerGroupResource) convertModelToApi(ctx context.Context, dataTf LoadbalancerGroupResourceModel) api.LoadbalancerGroup {
-	dataApi := api.LoadbalancerGroup{}
+	var dataApi api.LoadbalancerGroup
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.LoadbalancerId = dataTf.LoadbalancerId.ValueInt64()
 	dataApi.Priority = uint8(dataTf.Priority.ValueInt64())
@@ -336,7 +336,7 @@ func (r *LoadbalancerGroupResource) convertModelToApi(ctx context.Context, dataT
 }
 
 func (r *LoadbalancerGroupResource) convertApiToModel(dataApi api.LoadbalancerGroup) (LoadbalancerGroupResourceModel, diag.Diagnostics) {
-	dataTf := LoadbalancerGroupResourceModel{}
+	var dataTf LoadbalancerGroupResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.LoadbalancerId = types.Int64Value(dataApi.LoadbalancerId)
 	dataTf.Priority = types.Int64Value(int64(dataApi.Priority))

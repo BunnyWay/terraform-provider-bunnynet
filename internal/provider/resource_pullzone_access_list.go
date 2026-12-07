@@ -266,7 +266,7 @@ func (r *PullzoneAccessListResource) ImportState(ctx context.Context, req resour
 }
 
 func (r *PullzoneAccessListResource) convertModelToApi(ctx context.Context, dataTf PullzoneAccessListResourceModel) api.PullzoneAccessList {
-	dataApi := api.PullzoneAccessList{}
+	var dataApi api.PullzoneAccessList
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.PullzoneId = dataTf.Pullzone.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -288,7 +288,7 @@ func (r *PullzoneAccessListResource) convertModelToApi(ctx context.Context, data
 }
 
 func (r *PullzoneAccessListResource) convertApiToModel(ctx context.Context, dataApi api.PullzoneAccessList) (PullzoneAccessListResourceModel, diag.Diagnostics) {
-	dataTf := PullzoneAccessListResourceModel{}
+	var dataTf PullzoneAccessListResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Pullzone = types.Int64Value(dataApi.PullzoneId)
 	dataTf.Name = types.StringValue(dataApi.Name)

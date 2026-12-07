@@ -242,7 +242,7 @@ func (r *DnsScriptVariableResource) ImportState(ctx context.Context, req resourc
 }
 
 func (r *DnsScriptVariableResource) convertModelToApi(ctx context.Context, dataTf DnsScriptVariableResourceModel) api.ComputeScriptVariable {
-	dataApi := api.ComputeScriptVariable{}
+	var dataApi api.ComputeScriptVariable
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.ScriptId = dataTf.Script.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -252,7 +252,7 @@ func (r *DnsScriptVariableResource) convertModelToApi(ctx context.Context, dataT
 }
 
 func (r *DnsScriptVariableResource) convertApiToModel(dataApi api.ComputeScriptVariable) (DnsScriptVariableResourceModel, diag.Diagnostics) {
-	dataTf := DnsScriptVariableResourceModel{}
+	var dataTf DnsScriptVariableResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Script = types.Int64Value(dataApi.ScriptId)
 	dataTf.Name = types.StringValue(dataApi.Name)

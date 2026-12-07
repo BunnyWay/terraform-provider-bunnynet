@@ -1560,7 +1560,7 @@ func (r *PullzoneResource) convertModelToApi(ctx context.Context, dataTf Pullzon
 	origin := dataTf.Origin.Attributes()
 	routing := dataTf.Routing.Attributes()
 
-	dataApi := api.Pullzone{}
+	var dataApi api.Pullzone
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
 	dataApi.DisableLetsEncrypt = dataTf.DisableLetsEncrypt.ValueBool()
@@ -1809,7 +1809,7 @@ func (r *PullzoneResource) convertApiToModel(dataApi api.Pullzone) (PullzoneReso
 }
 
 func pullzoneApiToTf(dataApi api.Pullzone) (PullzoneResourceModel, diag.Diagnostics) {
-	dataTf := PullzoneResourceModel{}
+	var dataTf PullzoneResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Name = types.StringValue(dataApi.Name)
 	dataTf.CdnDomain = types.StringValue(dataApi.CnameDomain)
@@ -2053,7 +2053,7 @@ func pullzoneApiToTf(dataApi api.Pullzone) (PullzoneResourceModel, diag.Diagnost
 			originValues["host_header"] = types.StringValue(dataApi.OriginHostHeader)
 
 		case api.PullzoneOriginTypeDnsAccelerate:
-			diags := diag.Diagnostics{}
+			var diags diag.Diagnostics
 			u, err := url.Parse(dataApi.OriginUrl)
 			if err != nil {
 				diags.AddError("Invalid origin URL", err.Error())

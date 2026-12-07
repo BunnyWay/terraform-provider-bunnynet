@@ -431,7 +431,7 @@ func (r *PullzoneRatelimitRuleResource) ImportState(ctx context.Context, req res
 }
 
 func (r *PullzoneRatelimitRuleResource) convertModelToApi(ctx context.Context, dataTf PullzoneRatelimitRuleResourceModel) api.PullzoneRatelimitRule {
-	dataApi := api.PullzoneRatelimitRule{}
+	var dataApi api.PullzoneRatelimitRule
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.PullzoneId = dataTf.PullzoneId.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -503,8 +503,8 @@ func (r *PullzoneRatelimitRuleResource) convertModelToApi(ctx context.Context, d
 
 func (r *PullzoneRatelimitRuleResource) convertApiToModel(ctx context.Context, dataApi api.PullzoneRatelimitRule) (PullzoneRatelimitRuleResourceModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
+	var dataTf PullzoneRatelimitRuleResourceModel
 
-	dataTf := PullzoneRatelimitRuleResourceModel{}
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.PullzoneId = types.Int64Value(dataApi.PullzoneId)
 	dataTf.Name = types.StringValue(dataApi.Name)
@@ -516,7 +516,7 @@ func (r *PullzoneRatelimitRuleResource) convertApiToModel(ctx context.Context, d
 	{
 		if len(dataApi.RuleConfiguration.VariableTypes) != 1 {
 			diags.AddError("Invalid API response", "The API returned multiple variables, but that's not supported by the provider.")
-			return PullzoneRatelimitRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		var variable string
@@ -536,7 +536,7 @@ func (r *PullzoneRatelimitRuleResource) convertApiToModel(ctx context.Context, d
 		variableMapByValue := utils.MapInvert(pullzoneShieldRuleConditionVariableMap)
 		if _, ok := variableMapByValue[variable]; !ok {
 			diags.AddError("Invalid API response", fmt.Sprintf("The API returned a variable that is not supported by the provider: %s", variable))
-			return PullzoneRatelimitRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		conditionObj, diags := types.ObjectValue(pullzoneRatelimitConditionType.AttrTypes, map[string]attr.Value{
@@ -549,7 +549,7 @@ func (r *PullzoneRatelimitRuleResource) convertApiToModel(ctx context.Context, d
 		})
 
 		if diags.HasError() {
-			return PullzoneRatelimitRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		conditions = append(conditions, conditionObj)
@@ -644,7 +644,7 @@ func (r *PullzoneRatelimitRuleResource) convertApiToModel(ctx context.Context, d
 		})
 
 		if diags.HasError() {
-			return PullzoneRatelimitRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.Limit = limit
@@ -658,7 +658,7 @@ func (r *PullzoneRatelimitRuleResource) convertApiToModel(ctx context.Context, d
 		})
 
 		if diags.HasError() {
-			return PullzoneRatelimitRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.Response = response

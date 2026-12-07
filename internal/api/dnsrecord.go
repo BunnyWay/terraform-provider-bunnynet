@@ -61,19 +61,21 @@ func (c *Client) GetDnsRecord(ctx context.Context, zoneId int64, id int64) (DnsR
 }
 
 func (c *Client) CreateDnsRecord(ctx context.Context, data DnsRecord) (DnsRecord, error) {
+	var dataApiResult DnsRecord
+
 	dnsZoneId := data.Zone
 	if dnsZoneId == 0 {
-		return DnsRecord{}, errors.New("zone is required")
+		return dataApiResult, errors.New("zone is required")
 	}
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return DnsRecord{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPut, fmt.Sprintf("/dnszone/%d/records", dnsZoneId), body)
 	if err != nil {
-		return DnsRecord{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -82,18 +84,17 @@ func (c *Client) CreateDnsRecord(ctx context.Context, data DnsRecord) (DnsRecord
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return DnsRecord{}, err
+			return dataApiResult, err
 		}
 
-		return DnsRecord{}, errors.New("create dnsrecord failed with " + resp.Status)
+		return dataApiResult, errors.New("create dnsrecord failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return DnsRecord{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := DnsRecord{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err

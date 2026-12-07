@@ -354,7 +354,7 @@ func (r *PullzoneEdgeruleResource) ImportState(ctx context.Context, req resource
 }
 
 func (r *PullzoneEdgeruleResource) convertModelToApi(ctx context.Context, dataTf PullzoneEdgeruleResourceModel) api.PullzoneEdgerule {
-	dataApi := api.PullzoneEdgerule{}
+	var dataApi api.PullzoneEdgerule
 	dataApi.Id = dataTf.Id.ValueString()
 	dataApi.PullzoneId = dataTf.PullzoneId.ValueInt64()
 	dataApi.Enabled = dataTf.Enabled.ValueBool()
@@ -451,7 +451,7 @@ func (r *PullzoneEdgeruleResource) convertModelToApi(ctx context.Context, dataTf
 }
 
 func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerule, useSingleAction bool) (PullzoneEdgeruleResourceModel, diag.Diagnostics) {
-	dataTf := PullzoneEdgeruleResourceModel{}
+	var dataTf PullzoneEdgeruleResourceModel
 	dataTf.Id = types.StringValue(dataApi.Id)
 	dataTf.PullzoneId = types.Int64Value(dataApi.PullzoneId)
 	dataTf.Enabled = types.BoolValue(dataApi.Enabled)
@@ -470,7 +470,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 			if !ok {
 				var diags diag.Diagnostics
 				diags.AddError("Undefined Edge Rule action", fmt.Sprintf("Action %d is not defined in terraform", dataApi.Action))
-				return PullzoneEdgeruleResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			actionValue, diags := types.ObjectValue(pullzoneEdgeruleActionType.AttrTypes, map[string]attr.Value{
@@ -481,7 +481,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 			})
 
 			if diags != nil {
-				return PullzoneEdgeruleResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			actions[i] = actionValue
@@ -494,7 +494,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 			if !ok {
 				var diags diag.Diagnostics
 				diags.AddError("Undefined Edge Rule action", fmt.Sprintf("Action %d is not defined in terraform", dataApi.Action))
-				return PullzoneEdgeruleResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			actionValue, diags := types.ObjectValue(pullzoneEdgeruleActionType.AttrTypes, map[string]attr.Value{
@@ -505,7 +505,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 			})
 
 			if diags != nil {
-				return PullzoneEdgeruleResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			actions[i] = actionValue
@@ -522,7 +522,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 		} else {
 			actionsList, diags := types.ListValue(pullzoneEdgeruleActionType, actions)
 			if diags != nil {
-				return PullzoneEdgeruleResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			dataTf.Actions = actionsList
@@ -544,7 +544,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 
 				patternsList, diags := types.ListValue(types.StringType, patterns)
 				if diags != nil {
-					return PullzoneEdgeruleResourceModel{}, diags
+					return dataTf, diags
 				}
 
 				triggerValue, diags := types.ObjectValue(pullzoneEdgeruleTriggerType.AttrTypes, map[string]attr.Value{
@@ -556,7 +556,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 				})
 
 				if diags != nil {
-					return PullzoneEdgeruleResourceModel{}, diags
+					return dataTf, diags
 				}
 
 				triggers[i] = triggerValue
@@ -564,7 +564,7 @@ func (r *PullzoneEdgeruleResource) convertApiToModel(dataApi api.PullzoneEdgerul
 
 			triggersList, diags := types.ListValue(pullzoneEdgeruleTriggerType, triggers)
 			if diags != nil {
-				return PullzoneEdgeruleResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			dataTf.Triggers = triggersList

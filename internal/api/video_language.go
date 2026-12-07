@@ -36,9 +36,11 @@ func (c *Client) GetVideoLanguage(ctx context.Context, code string) (VideoLangua
 }
 
 func (c *Client) GetVideoLanguages(ctx context.Context) ([]VideoLanguage, error) {
+	var languages []VideoLanguage
+
 	resp, err := c.doRequest(ctx, http.MethodGet, "/videolibrary/languages", nil)
 	if err != nil {
-		return []VideoLanguage{}, err
+		return languages, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -46,22 +48,20 @@ func (c *Client) GetVideoLanguages(ctx context.Context) ([]VideoLanguage, error)
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return []VideoLanguage{}, err
+			return languages, err
 		}
 
-		return []VideoLanguage{}, errors.New("get videolibrary languages failed with " + resp.Status)
+		return languages, errors.New("get videolibrary languages failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return []VideoLanguage{}, err
+		return languages, err
 	}
-
-	var languages []VideoLanguage
 
 	err = json.Unmarshal(bodyResp, &languages)
 	if err != nil {
-		return []VideoLanguage{}, err
+		return languages, err
 	}
 
 	return languages, nil

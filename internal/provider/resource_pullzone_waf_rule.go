@@ -386,7 +386,7 @@ func (r *PullzoneWafRuleResource) ImportState(ctx context.Context, req resource.
 }
 
 func (r *PullzoneWafRuleResource) convertModelToApi(ctx context.Context, dataTf PullzoneWafRuleResourceModel) api.PullzoneWafRule {
-	dataApi := api.PullzoneWafRule{}
+	var dataApi api.PullzoneWafRule
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.PullzoneId = dataTf.PullzoneId.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -449,8 +449,8 @@ func (r *PullzoneWafRuleResource) convertModelToApi(ctx context.Context, dataTf 
 
 func (r *PullzoneWafRuleResource) convertApiToModel(ctx context.Context, dataApi api.PullzoneWafRule) (PullzoneWafRuleResourceModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
+	var dataTf PullzoneWafRuleResourceModel
 
-	dataTf := PullzoneWafRuleResourceModel{}
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.PullzoneId = types.Int64Value(dataApi.PullzoneId)
 	dataTf.Name = types.StringValue(dataApi.Name)
@@ -462,7 +462,7 @@ func (r *PullzoneWafRuleResource) convertApiToModel(ctx context.Context, dataApi
 	{
 		if len(dataApi.RuleConfiguration.VariableTypes) != 1 {
 			diags.AddError("Invalid API response", "The API returned multiple variables, but that's not supported by the provider.")
-			return PullzoneWafRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		var variable string
@@ -482,7 +482,7 @@ func (r *PullzoneWafRuleResource) convertApiToModel(ctx context.Context, dataApi
 		variableMapByValue := utils.MapInvert(pullzoneShieldRuleConditionVariableMap)
 		if _, ok := variableMapByValue[variable]; !ok {
 			diags.AddError("Invalid API response", fmt.Sprintf("The API returned a variable that is not supported by the provider: %s", variable))
-			return PullzoneWafRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		conditionObj, diags := types.ObjectValue(pullzoneWafConditionType.AttrTypes, map[string]attr.Value{
@@ -495,7 +495,7 @@ func (r *PullzoneWafRuleResource) convertApiToModel(ctx context.Context, dataApi
 		})
 
 		if diags.HasError() {
-			return PullzoneWafRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		conditions = append(conditions, conditionObj)
@@ -588,7 +588,7 @@ func (r *PullzoneWafRuleResource) convertApiToModel(ctx context.Context, dataApi
 		})
 
 		if diags.HasError() {
-			return PullzoneWafRuleResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.Response = response

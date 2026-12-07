@@ -979,7 +979,7 @@ func (r *ComputeContainerAppResource) ImportState(ctx context.Context, req resou
 }
 
 func (r *ComputeContainerAppResource) convertModelToApi(ctx context.Context, dataTf ComputeContainerAppResourceModel) (api.ComputeContainerApp, diag.Diagnostics) {
-	dataApi := api.ComputeContainerApp{}
+	var dataApi api.ComputeContainerApp
 	dataApi.Id = dataTf.Id.ValueString()
 	dataApi.Name = dataTf.Name.ValueString()
 	dataApi.AutoScaling.Min = dataTf.AutoscalingMin.ValueInt64()
@@ -1140,7 +1140,7 @@ func (r *ComputeContainerAppResource) convertModelContainerProbeToApi(dataTf typ
 
 	items := dataTf.Elements()
 	if len(items) != 1 {
-		diags := diag.Diagnostics{}
+		var diags diag.Diagnostics
 		diags.AddError("Unexpected number of probes defined", "A single probe of each type should be defined")
 		return nil, diags
 	}
@@ -1181,7 +1181,7 @@ func (r *ComputeContainerAppResource) convertModelContainerProbeToApi(dataTf typ
 	case computecontainerappresourcevalidator.ContainerProbeTypeHttp:
 		httpBlocks := attrs["http"].(types.List).Elements()
 		if len(httpBlocks) != 1 {
-			diags := diag.Diagnostics{}
+			var diags diag.Diagnostics
 			diags.AddError("Unexpected number of http blocks defined", "A single http block should be defined")
 			return nil, diags
 		}
@@ -1214,7 +1214,7 @@ func (r *ComputeContainerAppResource) convertModelContainerProbeToApi(dataTf typ
 	case computecontainerappresourcevalidator.ContainerProbeTypeGrpc:
 		grpcBlocks := attrs["grpc"].(types.List).Elements()
 		if len(grpcBlocks) != 1 {
-			diags := diag.Diagnostics{}
+			var diags diag.Diagnostics
 			diags.AddError("Unexpected number of grpc blocks defined", "A single grpc block should be defined")
 			return nil, diags
 		}
@@ -1227,7 +1227,7 @@ func (r *ComputeContainerAppResource) convertModelContainerProbeToApi(dataTf typ
 			},
 		}
 	default:
-		diags := diag.Diagnostics{}
+		var diags diag.Diagnostics
 		diags.AddError("Invalid probe type", probeType)
 		return nil, diags
 	}
@@ -1241,7 +1241,7 @@ func (r *ComputeContainerAppResource) convertApiToModel(ctx context.Context, dat
 	endpointTypeMap := utils.MapInvert(computeContainerAppContainerEndpointTypeMap)
 
 	var diags diag.Diagnostics
-	dataTf := ComputeContainerAppResourceModel{}
+	var dataTf ComputeContainerAppResourceModel
 	dataTf.Id = types.StringValue(dataApi.Id)
 	dataTf.Version = types.Int64Value(2)
 	dataTf.Name = types.StringValue(dataApi.Name)
@@ -1279,7 +1279,7 @@ func (r *ComputeContainerAppResource) convertApiToModel(ctx context.Context, dat
 		for i, c := range dataApi.ContainerTemplates {
 			imageRegistryId, err := strconv.ParseInt(c.ImageRegistryId, 10, 64)
 			if err != nil {
-				diags := diag.Diagnostics{}
+				var diags diag.Diagnostics
 				diags.AddError("Error converting image registry id", err.Error())
 				return dataTf, diags
 			}
@@ -1508,7 +1508,7 @@ func convertContainerAppContainerEndpointCdnApiToTf(endpoint api.ComputeContaine
 
 	pullzoneId, err := strconv.ParseInt(endpoint.PullZoneId, 10, 64)
 	if err != nil {
-		diags := diag.Diagnostics{}
+		var diags diag.Diagnostics
 		diags.AddError("Could not convert pullzone ID to integer", err.Error())
 		return basetypes.ListValue{}, diags
 	}

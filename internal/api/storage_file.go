@@ -29,47 +29,41 @@ type StorageFile struct {
 }
 
 func (c *Client) GetStorageFile(ctx context.Context, zoneId int64, path string) (StorageFile, error) {
+	var dataResult StorageFile
+
 	zone, err := c.GetStorageZone(ctx, zoneId)
 	if err != nil {
-		return StorageFile{}, err
+		return dataResult, err
 	}
 
 	resp, err := c.doStorageFileRequest(ctx, zone, "DESCRIBE", path)
 	if err != nil {
-		return StorageFile{}, err
+		return dataResult, err
 	}
 
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode == http.StatusNotFound {
-		return StorageFile{}, ErrNotFound
+		return dataResult, ErrNotFound
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return StorageFile{}, err
+		return dataResult, err
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return StorageFile{}, err
+		return dataResult, err
 	}
 
 	var obj struct {
-		Guid            string `json:"Guid"`
-		StorageZoneName string `json:"StorageZoneName"`
-		Path            string `json:"Path"`
-		ObjectName      string `json:"ObjectName"`
-		Length          int    `json:"Length"`
-		LastChanged     string `json:"LastChanged"`
-		ServerId        int    `json:"ServerId"`
-		ArrayNumber     int    `json:"ArrayNumber"`
-		IsDirectory     bool   `json:"IsDirectory"`
-		UserId          string `json:"UserId"`
-		ContentType     string `json:"ContentType"`
-		DateCreated     string `json:"DateCreated"`
-		StorageZoneId   int    `json:"StorageZoneId"`
-		Checksum        string `json:"Checksum"`
-		ReplicatedZones string `json:"ReplicatedZones"`
+		Guid          string `json:"Guid"`
+		Length        int    `json:"Length"`
+		LastChanged   string `json:"LastChanged"`
+		ContentType   string `json:"ContentType"`
+		DateCreated   string `json:"DateCreated"`
+		StorageZoneId int    `json:"StorageZoneId"`
+		Checksum      string `json:"Checksum"`
 	}
 
 	err = json.Unmarshal(bodyResp, &obj)
@@ -77,16 +71,14 @@ func (c *Client) GetStorageFile(ctx context.Context, zoneId int64, path string) 
 		return StorageFile{}, err
 	}
 
-	dataResult := StorageFile{
-		Id:          obj.Guid,
-		Zone:        int64(obj.StorageZoneId),
-		Path:        path,
-		Length:      uint64(obj.Length),
-		ContentType: obj.ContentType,
-		DateCreated: obj.DateCreated,
-		LastChanged: obj.LastChanged,
-		Checksum:    obj.Checksum,
-	}
+	dataResult.Id = obj.Guid
+	dataResult.Zone = int64(obj.StorageZoneId)
+	dataResult.Path = path
+	dataResult.Length = uint64(obj.Length)
+	dataResult.ContentType = obj.ContentType
+	dataResult.DateCreated = obj.DateCreated
+	dataResult.LastChanged = obj.LastChanged
+	dataResult.Checksum = obj.Checksum
 
 	return dataResult, nil
 }

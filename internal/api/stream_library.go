@@ -68,6 +68,7 @@ type StreamLibrary struct {
 
 func (c *Client) GetStreamLibrary(ctx context.Context, id int64) (StreamLibrary, error) {
 	var data StreamLibrary
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/videolibrary/%d", id), nil)
 	if err != nil {
 		return data, err
@@ -111,17 +112,19 @@ func (c *Client) GetStreamLibrary(ctx context.Context, id int64) (StreamLibrary,
 }
 
 func (c *Client) CreateStreamLibrary(ctx context.Context, data StreamLibrary) (StreamLibrary, error) {
+	var dataApiResult StreamLibrary
+
 	body, err := json.Marshal(map[string]string{
 		"Name": data.Name,
 	})
 
 	if err != nil {
-		return StreamLibrary{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/videolibrary", body)
 	if err != nil {
-		return StreamLibrary{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -129,18 +132,17 @@ func (c *Client) CreateStreamLibrary(ctx context.Context, data StreamLibrary) (S
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return StreamLibrary{}, err
+			return dataApiResult, err
 		}
 
-		return StreamLibrary{}, errors.New("create stream library failed with " + resp.Status)
+		return dataApiResult, errors.New("create stream library failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return StreamLibrary{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := StreamLibrary{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err

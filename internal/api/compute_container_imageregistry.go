@@ -40,12 +40,12 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 
 	body, err := json.Marshal(values)
 	if err != nil {
-		return ComputeContainerImageregistry{}, err
+		return data, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/mc/registries", body)
 	if err != nil {
-		return ComputeContainerImageregistry{}, err
+		return data, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -53,15 +53,15 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 	if resp.StatusCode != http.StatusCreated {
 		err = extractMCErrorMessage(resp)
 		if err != nil {
-			return ComputeContainerImageregistry{}, err
+			return data, err
 		}
 
-		return ComputeContainerImageregistry{}, errors.New(resp.Status)
+		return data, errors.New(resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return ComputeContainerImageregistry{}, err
+		return data, err
 	}
 
 	var result struct {
@@ -71,7 +71,7 @@ func (c *Client) CreateComputeContainerImageregistry(ctx context.Context, data C
 	err = json.Unmarshal(bodyResp, &result)
 
 	if err != nil {
-		return ComputeContainerImageregistry{}, err
+		return data, err
 	}
 
 	data.Id = result.Id

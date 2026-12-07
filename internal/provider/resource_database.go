@@ -236,7 +236,7 @@ func (r *DatabaseResource) ImportState(ctx context.Context, req resource.ImportS
 }
 
 func (r *DatabaseResource) convertModelToApi(ctx context.Context, dataTf DatabaseResourceModel) api.Database {
-	dataApi := api.Database{}
+	var dataApi api.Database
 	dataApi.Id = dataTf.Id.ValueString()
 	dataApi.Name = dataTf.Name.ValueString()
 	dataApi.Url = dataTf.Url.ValueString()
@@ -264,7 +264,7 @@ func (r *DatabaseResource) convertModelToApi(ctx context.Context, dataTf Databas
 }
 
 func databaseApiToTf(dataApi api.Database) (DatabaseResourceModel, diag.Diagnostics) {
-	dataTf := DatabaseResourceModel{}
+	var dataTf DatabaseResourceModel
 	dataTf.Id = types.StringValue(dataApi.Id)
 	dataTf.Name = types.StringValue(dataApi.Name)
 	dataTf.Url = types.StringValue(dataApi.Url)

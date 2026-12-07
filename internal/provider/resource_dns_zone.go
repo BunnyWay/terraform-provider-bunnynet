@@ -390,7 +390,7 @@ func (r *DnsZoneResource) ImportState(ctx context.Context, req resource.ImportSt
 }
 
 func (r *DnsZoneResource) convertModelToApi(ctx context.Context, dataTf DnsZoneResourceModel) api.DnsZone {
-	dataApi := api.DnsZone{}
+	var dataApi api.DnsZone
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.Domain = dataTf.Domain.ValueString()
 	dataApi.CustomNameserversEnabled = dataTf.NameserverCustom.ValueBool()
@@ -406,7 +406,7 @@ func (r *DnsZoneResource) convertModelToApi(ctx context.Context, dataTf DnsZoneR
 }
 
 func dnsZoneApiToTf(dataApi api.DnsZone) (DnsZoneResourceModel, diag.Diagnostics) {
-	dataTf := DnsZoneResourceModel{}
+	var dataTf DnsZoneResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Domain = types.StringValue(dataApi.Domain)
 	dataTf.NameserverCustom = types.BoolValue(dataApi.CustomNameserversEnabled)

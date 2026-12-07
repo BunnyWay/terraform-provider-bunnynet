@@ -344,7 +344,7 @@ func (r *StorageFileResource) ImportState(ctx context.Context, req resource.Impo
 }
 
 func (r *StorageFileResource) convertModelToApi(ctx context.Context, dataTf StorageFileResourceModel) (api.StorageFile, error) {
-	dataApi := api.StorageFile{}
+	var dataApi api.StorageFile
 	dataApi.Id = dataTf.Id.ValueString()
 	dataApi.Zone = dataTf.Zone.ValueInt64()
 	dataApi.Path = dataTf.Path.ValueString()
@@ -364,7 +364,7 @@ func (r *StorageFileResource) convertModelToApi(ctx context.Context, dataTf Stor
 		var err error
 		body, err = os.Open(dataTf.Source.ValueString())
 		if err != nil {
-			return api.StorageFile{}, err
+			return dataApi, err
 		}
 	}
 
@@ -374,7 +374,7 @@ func (r *StorageFileResource) convertModelToApi(ctx context.Context, dataTf Stor
 }
 
 func (r *StorageFileResource) convertApiToModel(dataApi api.StorageFile) (StorageFileResourceModel, diag.Diagnostics) {
-	dataTf := StorageFileResourceModel{}
+	var dataTf StorageFileResourceModel
 	dataTf.Id = types.StringValue(dataApi.Id)
 	dataTf.Zone = types.Int64Value(dataApi.Zone)
 	dataTf.Path = types.StringValue(dataApi.Path)

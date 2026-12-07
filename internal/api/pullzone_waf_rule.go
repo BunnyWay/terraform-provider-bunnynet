@@ -46,35 +46,36 @@ type PullzoneWafRule struct {
 }
 
 func (c *Client) GetPullzoneWafRule(ctx context.Context, pullzoneId int64, ruleId int64) (PullzoneWafRule, error) {
+	var result PullzoneWafRule
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/waf/custom-rule/%d", ruleId), nil)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode == http.StatusNotFound {
-		return PullzoneWafRule{}, ErrNotFound
+		return result, ErrNotFound
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
 		if err != nil {
-			return PullzoneWafRule{}, err
+			return result, err
 		}
 
-		return PullzoneWafRule{}, errors.New("get WAF rule failed with " + resp.Status)
+		return result, errors.New("get WAF rule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
-	result := PullzoneWafRule{}
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	result.PullzoneId = pullzoneId
@@ -83,21 +84,23 @@ func (c *Client) GetPullzoneWafRule(ctx context.Context, pullzoneId int64, ruleI
 }
 
 func (c *Client) CreatePullzoneWafRule(ctx context.Context, data PullzoneWafRule) (PullzoneWafRule, error) {
+	var result PullzoneWafRule
+
 	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, data.PullzoneId)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	data.ShieldZoneId = shieldZoneId
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/waf/custom-rule", body)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -105,21 +108,20 @@ func (c *Client) CreatePullzoneWafRule(ctx context.Context, data PullzoneWafRule
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
 		if err != nil {
-			return PullzoneWafRule{}, err
+			return result, err
 		}
 
-		return PullzoneWafRule{}, errors.New("create WAF rule failed with " + resp.Status)
+		return result, errors.New("create WAF rule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
-	result := PullzoneWafRule{}
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request
@@ -128,14 +130,16 @@ func (c *Client) CreatePullzoneWafRule(ctx context.Context, data PullzoneWafRule
 }
 
 func (c *Client) UpdatePullzoneWafRule(ctx context.Context, data PullzoneWafRule) (PullzoneWafRule, error) {
+	var result PullzoneWafRule
+
 	body, err := json.Marshal(data)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/waf/custom-rule/%d", data.Id), body)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -143,21 +147,20 @@ func (c *Client) UpdatePullzoneWafRule(ctx context.Context, data PullzoneWafRule
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
 		if err != nil {
-			return PullzoneWafRule{}, err
+			return result, err
 		}
 
-		return PullzoneWafRule{}, errors.New("create WAF rule failed with " + resp.Status)
+		return result, errors.New("create WAF rule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
-	result := PullzoneWafRule{}
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return PullzoneWafRule{}, err
+		return result, err
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request

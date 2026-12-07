@@ -47,35 +47,36 @@ type PullzoneRatelimitRule struct {
 }
 
 func (c *Client) GetPullzoneRatelimitRule(ctx context.Context, pullzoneId int64, ruleId int64) (PullzoneRatelimitRule, error) {
+	var result PullzoneRatelimitRule
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/rate-limit/%d", ruleId), nil)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode == http.StatusNotFound {
-		return PullzoneRatelimitRule{}, ErrNotFound
+		return result, ErrNotFound
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
 		if err != nil {
-			return PullzoneRatelimitRule{}, err
+			return result, err
 		}
 
-		return PullzoneRatelimitRule{}, errors.New("get ratelimit rule failed with " + resp.Status)
+		return result, errors.New("get ratelimit rule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
-	result := PullzoneRatelimitRule{}
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	result.PullzoneId = pullzoneId
@@ -84,21 +85,23 @@ func (c *Client) GetPullzoneRatelimitRule(ctx context.Context, pullzoneId int64,
 }
 
 func (c *Client) CreatePullzoneRatelimitRule(ctx context.Context, data PullzoneRatelimitRule) (PullzoneRatelimitRule, error) {
+	var result PullzoneRatelimitRule
+
 	shieldZoneId, err := c.GetPullzoneShieldIdByPullzone(ctx, data.PullzoneId)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	data.ShieldZoneId = shieldZoneId
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/shield/rate-limit", body)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -106,21 +109,20 @@ func (c *Client) CreatePullzoneRatelimitRule(ctx context.Context, data PullzoneR
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
 		if err != nil {
-			return PullzoneRatelimitRule{}, err
+			return result, err
 		}
 
-		return PullzoneRatelimitRule{}, errors.New("create ratelimit rule failed with " + resp.Status)
+		return result, errors.New("create ratelimit rule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
-	result := PullzoneRatelimitRule{}
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request
@@ -129,14 +131,16 @@ func (c *Client) CreatePullzoneRatelimitRule(ctx context.Context, data PullzoneR
 }
 
 func (c *Client) UpdatePullzoneRatelimitRule(ctx context.Context, data PullzoneRatelimitRule) (PullzoneRatelimitRule, error) {
+	var result PullzoneRatelimitRule
+
 	body, err := json.Marshal(data)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/shield/rate-limit/%d", data.Id), body)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -144,21 +148,20 @@ func (c *Client) UpdatePullzoneRatelimitRule(ctx context.Context, data PullzoneR
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
 		if err != nil {
-			return PullzoneRatelimitRule{}, err
+			return result, err
 		}
 
-		return PullzoneRatelimitRule{}, errors.New("create ratelimit rule failed with " + resp.Status)
+		return result, errors.New("create ratelimit rule failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
-	result := PullzoneRatelimitRule{}
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return PullzoneRatelimitRule{}, err
+		return result, err
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request

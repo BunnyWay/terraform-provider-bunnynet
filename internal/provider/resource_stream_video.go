@@ -268,7 +268,7 @@ func (r *StreamVideoResource) ImportState(ctx context.Context, req resource.Impo
 }
 
 func (r *StreamVideoResource) convertModelToApi(ctx context.Context, dataTf StreamVideoResourceModel) (api.StreamVideo, error) {
-	dataApi := api.StreamVideo{}
+	var dataApi api.StreamVideo
 	dataApi.Id = dataTf.Id.ValueString()
 	dataApi.LibraryId = dataTf.Library.ValueInt64()
 	dataApi.CollectionId = dataTf.Collection.ValueString()
@@ -347,7 +347,7 @@ func (r *StreamVideoResource) convertModelToApi(ctx context.Context, dataTf Stre
 }
 
 func (r *StreamVideoResource) convertApiToModel(dataApi api.StreamVideo) (StreamVideoResourceModel, diag.Diagnostics) {
-	dataTf := StreamVideoResourceModel{}
+	var dataTf StreamVideoResourceModel
 	dataTf.Id = types.StringValue(dataApi.Id)
 	dataTf.Library = types.Int64Value(dataApi.LibraryId)
 	dataTf.Collection = types.StringValue(dataApi.CollectionId)
@@ -372,7 +372,7 @@ func (r *StreamVideoResource) convertApiToModel(dataApi api.StreamVideo) (Stream
 			})
 
 			if diags != nil {
-				return StreamVideoResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			chaptersValues = append(chaptersValues, chapterObj)
@@ -380,7 +380,7 @@ func (r *StreamVideoResource) convertApiToModel(dataApi api.StreamVideo) (Stream
 
 		chaptersSet, diags := types.SetValue(streamVideoChapterType, chaptersValues)
 		if diags != nil {
-			return StreamVideoResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.Chapters = chaptersSet
@@ -398,7 +398,7 @@ func (r *StreamVideoResource) convertApiToModel(dataApi api.StreamVideo) (Stream
 			})
 
 			if diags != nil {
-				return StreamVideoResourceModel{}, diags
+				return dataTf, diags
 			}
 
 			momentsValues = append(momentsValues, momentObj)
@@ -406,7 +406,7 @@ func (r *StreamVideoResource) convertApiToModel(dataApi api.StreamVideo) (Stream
 
 		momentsSet, diags := types.SetValue(streamVideoMomentType, momentsValues)
 		if diags != nil {
-			return StreamVideoResourceModel{}, diags
+			return dataTf, diags
 		}
 
 		dataTf.Moments = momentsSet

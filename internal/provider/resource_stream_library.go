@@ -755,7 +755,7 @@ func (r *StreamLibraryResource) ImportState(ctx context.Context, req resource.Im
 }
 
 func (r *StreamLibraryResource) convertModelToApi(ctx context.Context, dataTf StreamLibraryResourceModel) api.StreamLibrary {
-	dataApi := api.StreamLibrary{}
+	var dataApi api.StreamLibrary
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
 
@@ -827,7 +827,7 @@ func (r *StreamLibraryResource) convertModelToApi(ctx context.Context, dataTf St
 }
 
 func (r *StreamLibraryResource) convertApiToModel(dataApi api.StreamLibrary) (StreamLibraryResourceModel, diag.Diagnostics) {
-	dataTf := StreamLibraryResourceModel{}
+	var dataTf StreamLibraryResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Name = types.StringValue(dataApi.Name)
 	dataTf.Pullzone = types.Int64Value(dataApi.PullZoneId)

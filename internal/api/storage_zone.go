@@ -31,6 +31,7 @@ type StorageZone struct {
 
 func (c *Client) GetStorageZone(ctx context.Context, id int64) (StorageZone, error) {
 	var data StorageZone
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/storagezone/%d", id), nil)
 	if err != nil {
 		return data, err
@@ -65,6 +66,8 @@ func (c *Client) GetStorageZone(ctx context.Context, id int64) (StorageZone, err
 }
 
 func (c *Client) CreateStorageZone(ctx context.Context, data StorageZone) (StorageZone, error) {
+	var dataApiResult StorageZone
+
 	body, err := json.Marshal(map[string]interface{}{
 		"Name":               data.Name,
 		"ZoneTier":           data.ZoneTier,
@@ -74,12 +77,12 @@ func (c *Client) CreateStorageZone(ctx context.Context, data StorageZone) (Stora
 	})
 
 	if err != nil {
-		return StorageZone{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/storagezone", body)
 	if err != nil {
-		return StorageZone{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -87,18 +90,17 @@ func (c *Client) CreateStorageZone(ctx context.Context, data StorageZone) (Stora
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return StorageZone{}, err
+			return dataApiResult, err
 		}
 
-		return StorageZone{}, errors.New("create storage zone failed with " + resp.Status)
+		return dataApiResult, errors.New("create storage zone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return StorageZone{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := StorageZone{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err

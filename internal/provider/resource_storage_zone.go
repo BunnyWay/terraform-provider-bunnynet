@@ -335,7 +335,7 @@ func (r *StorageZoneResource) ImportState(ctx context.Context, req resource.Impo
 }
 
 func (r *StorageZoneResource) convertModelToApi(ctx context.Context, dataTf StorageZoneResourceModel) api.StorageZone {
-	dataApi := api.StorageZone{}
+	var dataApi api.StorageZone
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
 	dataApi.Password = dataTf.Password.ValueString()
@@ -357,7 +357,7 @@ func (r *StorageZoneResource) convertModelToApi(ctx context.Context, dataTf Stor
 }
 
 func (r *StorageZoneResource) convertApiToModel(dataApi api.StorageZone) (StorageZoneResourceModel, diag.Diagnostics) {
-	dataTf := StorageZoneResourceModel{}
+	var dataTf StorageZoneResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.Name = types.StringValue(dataApi.Name)
 	dataTf.Password = types.StringValue(dataApi.Password)

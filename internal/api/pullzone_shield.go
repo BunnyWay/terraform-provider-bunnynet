@@ -79,9 +79,11 @@ type PullzoneShieldWafEngineConfig struct {
 }
 
 func (c *Client) GetPullzoneShieldDefaultWafEngineConfig(ctx context.Context) (PullzoneShieldWafEngineConfig, error) {
+	var config PullzoneShieldWafEngineConfig
+
 	resp, err := c.doRequest(ctx, http.MethodGet, "/shield/waf/engine-config", nil)
 	if err != nil {
-		return PullzoneShieldWafEngineConfig{}, err
+		return config, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -89,15 +91,15 @@ func (c *Client) GetPullzoneShieldDefaultWafEngineConfig(ctx context.Context) (P
 	if resp.StatusCode != http.StatusOK {
 		err := extractShieldErrorMessage(resp)
 		if err != nil {
-			return PullzoneShieldWafEngineConfig{}, err
+			return config, err
 		}
 
-		return PullzoneShieldWafEngineConfig{}, errors.New("get shield engine config failed with " + resp.Status)
+		return config, errors.New("get shield engine config failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return PullzoneShieldWafEngineConfig{}, err
+		return config, err
 	}
 
 	var result struct {
@@ -106,10 +108,8 @@ func (c *Client) GetPullzoneShieldDefaultWafEngineConfig(ctx context.Context) (P
 
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return PullzoneShieldWafEngineConfig{}, err
+		return config, err
 	}
-
-	config := PullzoneShieldWafEngineConfig{}
 
 	for _, item := range result.Data {
 		if item.Name == "allowed_http_versions" {
@@ -208,39 +208,39 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 	{
 		resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/shield/shield-zone/%d", id), nil)
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 
 		defer utils.Drain(resp.Body)
 
 		if resp.StatusCode == http.StatusNotFound {
-			return PullzoneShield{}, ErrNotFound
+			return result.Data, ErrNotFound
 		}
 
 		if resp.StatusCode != http.StatusOK {
 			err := extractShieldErrorMessage(resp)
 			if err != nil {
-				return PullzoneShield{}, err
+				return result.Data, err
 			}
 
-			return PullzoneShield{}, errors.New("get shieldzone for pullzone failed with " + resp.Status)
+			return result.Data, errors.New("get shieldzone for pullzone failed with " + resp.Status)
 		}
 
 		bodyResp, err := io.ReadAll(resp.Body)
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 
 		err = json.Unmarshal(bodyResp, &result)
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 
 		utils.Drain(resp.Body) // force drain before the next request
 
 		engineConfigDefaults, err := c.GetPullzoneShieldDefaultWafEngineConfig(ctx)
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 
 		// copy defaults into result
@@ -272,7 +272,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 			if item.Name == "detection_paranoia_level" {
 				level, err := strconv.ParseInt(item.ValueEncoded, 10, 64)
 				if err != nil {
-					return PullzoneShield{}, err
+					return result.Data, err
 				}
 
 				result.Data.WafRuleSensitivityDetection = uint8(level)
@@ -281,7 +281,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 			if item.Name == "executing_paranoia_level" {
 				level, err := strconv.ParseInt(item.ValueEncoded, 10, 64)
 				if err != nil {
-					return PullzoneShield{}, err
+					return result.Data, err
 				}
 
 				result.Data.WafRuleSensitivityExecution = uint8(level)
@@ -290,7 +290,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 			if item.Name == "blocking_paranoia_level" {
 				level, err := strconv.ParseInt(item.ValueEncoded, 10, 64)
 				if err != nil {
-					return PullzoneShield{}, err
+					return result.Data, err
 				}
 
 				result.Data.WafRuleSensitivityBlocking = uint8(level)
@@ -306,6 +306,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 		}
 
 		var resultLists []PullzoneShieldAccessList
+
 		for _, list := range lists {
 			if !list.IsEnabled {
 				continue
@@ -336,7 +337,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 	{
 		botDetectionResult, err := c.fetchBotDetection(ctx, id)
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 
 		result.Data.BotDetectionMode = botDetectionResult.Mode
@@ -354,19 +355,19 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 
 		v, err = c.fetchWhitelabelPage(ctx, id, "block")
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 		result.Data.WhitelabelBlock = v
 
 		v, err = c.fetchWhitelabelPage(ctx, id, "challenge")
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 		result.Data.WhitelabelChallenge = v
 
 		v, err = c.fetchWhitelabelPage(ctx, id, "ratelimit")
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 		result.Data.WhitelabelRateLimit = v
 	}
@@ -375,7 +376,7 @@ func (c *Client) GetPullzoneShield(ctx context.Context, id int64) (PullzoneShiel
 	{
 		uploadScanningResult, err := c.fetchUploadScanning(ctx, id)
 		if err != nil {
-			return PullzoneShield{}, err
+			return result.Data, err
 		}
 
 		result.Data.UploadScanningAntivirus = uploadScanningResult.Antivirus

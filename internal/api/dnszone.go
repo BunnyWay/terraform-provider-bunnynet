@@ -56,6 +56,7 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 	}
 
 	var data DnsZone
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/dnszone/%d", id), nil)
 	if err != nil {
 		return data, err
@@ -104,6 +105,7 @@ func (c *Client) GetDnsZone(ctx context.Context, id int64) (DnsZone, error) {
 
 func (c *Client) GetDnsZoneByDomain(ctx context.Context, domain string) (DnsZone, error) {
 	var data DnsZone
+
 	resp, err := c.doRequest(ctx, http.MethodGet, "/dnszone", nil)
 	if err != nil {
 		return data, err
@@ -155,17 +157,19 @@ func (c *Client) GetDnsZoneByDomain(ctx context.Context, domain string) (DnsZone
 }
 
 func (c *Client) CreateDnsZone(ctx context.Context, data DnsZone) (DnsZone, error) {
+	var dataApiResult DnsZone
+
 	body, err := json.Marshal(map[string]string{
 		"Domain": data.Domain,
 	})
 
 	if err != nil {
-		return DnsZone{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/dnszone", body)
 	if err != nil {
-		return DnsZone{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -173,18 +177,17 @@ func (c *Client) CreateDnsZone(ctx context.Context, data DnsZone) (DnsZone, erro
 	if resp.StatusCode != http.StatusCreated {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return DnsZone{}, err
+			return dataApiResult, err
 		}
 
-		return DnsZone{}, errors.New("create dnszone failed with " + resp.Status)
+		return dataApiResult, errors.New("create dnszone failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return DnsZone{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := DnsZone{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err
@@ -285,9 +288,11 @@ func (c *Client) DeleteDnsZone(ctx context.Context, id int64) error {
 }
 
 func (c *Client) postDnssec(ctx context.Context, zoneId int64) (dnssecInfo, error) {
+	var dataApiResult dnssecInfo
+
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/dnszone/%d/dnssec", zoneId), nil)
 	if err != nil {
-		return dnssecInfo{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -295,18 +300,17 @@ func (c *Client) postDnssec(ctx context.Context, zoneId int64) (dnssecInfo, erro
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return dnssecInfo{}, err
+			return dataApiResult, err
 		}
 
-		return dnssecInfo{}, errors.New("DNSSEC endpoint failed with " + resp.Status)
+		return dataApiResult, errors.New("DNSSEC endpoint failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return dnssecInfo{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := dnssecInfo{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	return dataApiResult, err
 }

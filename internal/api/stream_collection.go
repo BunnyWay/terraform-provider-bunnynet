@@ -61,19 +61,21 @@ func (c *Client) GetStreamCollection(ctx context.Context, libraryId int64, id st
 }
 
 func (c *Client) CreateStreamCollection(ctx context.Context, dataApi StreamCollection) (StreamCollection, error) {
+	var dataApiResult StreamCollection
+
 	body, err := json.Marshal(dataApi)
 	if err != nil {
-		return StreamCollection{}, err
+		return dataApiResult, err
 	}
 
 	library, err := c.GetStreamLibrary(ctx, dataApi.LibraryId)
 	if err != nil {
-		return StreamCollection{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doStreamRequest(ctx, library, http.MethodPost, "collections", body)
 	if err != nil {
-		return StreamCollection{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -81,18 +83,17 @@ func (c *Client) CreateStreamCollection(ctx context.Context, dataApi StreamColle
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return StreamCollection{}, err
+			return dataApiResult, err
 		}
 
-		return StreamCollection{}, errors.New("create stream collection failed with " + resp.Status)
+		return dataApiResult, errors.New("create stream collection failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return StreamCollection{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := StreamCollection{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err

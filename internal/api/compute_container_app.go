@@ -201,35 +201,36 @@ type ComputeContainerApp struct {
 }
 
 func (c *Client) GetComputeContainerApp(ctx context.Context, id string) (ComputeContainerApp, error) {
+	var result ComputeContainerApp
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/mc/apps/%s", id), nil)
 	if err != nil {
-		return ComputeContainerApp{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
 
 	if resp.StatusCode == http.StatusNotFound {
-		return ComputeContainerApp{}, ErrNotFound
+		return result, ErrNotFound
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		err := extractMCErrorMessage(resp)
 		if err != nil {
-			return ComputeContainerApp{}, err
+			return result, err
 		}
 
-		return ComputeContainerApp{}, errors.New(resp.Status)
+		return result, errors.New(resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return ComputeContainerApp{}, err
+		return result, err
 	}
-	var result ComputeContainerApp
 
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return ComputeContainerApp{}, err
+		return result, err
 	}
 
 	computeContainerAppSort(&result)
@@ -242,7 +243,9 @@ func (c *Client) CreateComputeContainerApp(ctx context.Context, data ComputeCont
 }
 
 func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeContainerApp) (ComputeContainerApp, error) {
-	dataRequest := computeContainerAppSaveApplicationRequest{}
+	var result ComputeContainerApp
+	var dataRequest computeContainerAppSaveApplicationRequest
+
 	dataRequest.Id = data.Id
 	dataRequest.Name = data.Name
 	dataRequest.RuntimeType = "Shared"
@@ -255,7 +258,7 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 		for i, e := range b.Endpoints {
 			endpoint, err := convertEndpointToSaveRequest(e)
 			if err != nil {
-				return ComputeContainerApp{}, err
+				return result, err
 			}
 			endpoints[i] = endpoint
 		}
@@ -282,7 +285,7 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 
 	body, err := json.Marshal(dataRequest)
 	if err != nil {
-		return ComputeContainerApp{}, err
+		return result, err
 	}
 
 	method := http.MethodPost
@@ -295,7 +298,7 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 
 	resp, err := c.doRequest(ctx, method, url, body)
 	if err != nil {
-		return ComputeContainerApp{}, err
+		return result, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -303,24 +306,20 @@ func (c *Client) UpdateComputeContainerApp(ctx context.Context, data ComputeCont
 	if resp.StatusCode != http.StatusCreated && resp.StatusCode != http.StatusOK {
 		err := extractMCErrorMessage(resp)
 		if err != nil {
-			return ComputeContainerApp{}, err
+			return result, err
 		}
 
-		return ComputeContainerApp{}, errors.New(resp.Status)
+		return result, errors.New(resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return ComputeContainerApp{}, err
-	}
-
-	var result struct {
-		Id string `json:"id"`
+		return result, err
 	}
 
 	err = json.Unmarshal(bodyResp, &result)
 	if err != nil {
-		return ComputeContainerApp{}, err
+		return result, err
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request

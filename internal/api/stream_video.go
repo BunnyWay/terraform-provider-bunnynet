@@ -85,17 +85,17 @@ func (c *Client) UpdateStreamVideo(ctx context.Context, dataApi StreamVideo) (St
 
 	body, err := json.Marshal(dataApi)
 	if err != nil {
-		return StreamVideo{}, err
+		return dataApi, err
 	}
 
 	library, err := c.GetStreamLibrary(ctx, dataApi.LibraryId)
 	if err != nil {
-		return StreamVideo{}, err
+		return dataApi, err
 	}
 
 	resp, err := c.doStreamRequest(ctx, library, http.MethodPost, fmt.Sprintf("videos/%s", id), body)
 	if err != nil {
-		return StreamVideo{}, err
+		return dataApi, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -103,10 +103,10 @@ func (c *Client) UpdateStreamVideo(ctx context.Context, dataApi StreamVideo) (St
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return StreamVideo{}, err
+			return dataApi, err
 		}
 
-		return StreamVideo{}, errors.New("update stream video failed with " + resp.Status)
+		return dataApi, errors.New("update stream video failed with " + resp.Status)
 	}
 
 	utils.Drain(resp.Body) // force drain before the next request

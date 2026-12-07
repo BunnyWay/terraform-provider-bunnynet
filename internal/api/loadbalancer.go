@@ -91,6 +91,7 @@ func (c *Client) GetLoadbalancer(ctx context.Context, id int64) (Loadbalancer, e
 	}
 
 	var data Loadbalancer
+
 	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/loadbalancer/%d", id), nil)
 	if err != nil {
 		return data, err
@@ -142,16 +143,17 @@ func (c *Client) GetLoadbalancer(ctx context.Context, id int64) (Loadbalancer, e
 }
 
 func (c *Client) CreateLoadbalancer(ctx context.Context, data Loadbalancer) (Loadbalancer, error) {
+	var dataApiResult Loadbalancer
 	data.Groups = nil
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return Loadbalancer{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, "/loadbalancer", body)
 	if err != nil {
-		return Loadbalancer{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -159,18 +161,17 @@ func (c *Client) CreateLoadbalancer(ctx context.Context, data Loadbalancer) (Loa
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return Loadbalancer{}, err
+			return dataApiResult, err
 		}
 
-		return Loadbalancer{}, errors.New("create loadbalancer failed with " + resp.Status)
+		return dataApiResult, errors.New("create loadbalancer failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return Loadbalancer{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := Loadbalancer{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err
@@ -180,16 +181,17 @@ func (c *Client) CreateLoadbalancer(ctx context.Context, data Loadbalancer) (Loa
 }
 
 func (c *Client) UpdateLoadbalancer(ctx context.Context, data Loadbalancer) (Loadbalancer, error) {
+	var dataApiResult Loadbalancer
 	data.Groups = nil
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return Loadbalancer{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d", data.Id), body)
 	if err != nil {
-		return Loadbalancer{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -199,10 +201,10 @@ func (c *Client) UpdateLoadbalancer(ctx context.Context, data Loadbalancer) (Loa
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return Loadbalancer{}, err
+			return dataApiResult, err
 		}
 
-		return Loadbalancer{}, errors.New("update loadbalancer failed with " + resp.Status)
+		return dataApiResult, errors.New("update loadbalancer failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
@@ -210,7 +212,6 @@ func (c *Client) UpdateLoadbalancer(ctx context.Context, data Loadbalancer) (Loa
 		return data, err
 	}
 
-	dataApiResult := Loadbalancer{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err
@@ -247,6 +248,7 @@ func (c *Client) DeleteLoadbalancer(ctx context.Context, id int64) error {
 
 func (c *Client) GetLoadbalancerGroup(ctx context.Context, loadbalancerId int64, groupId int64) (LoadbalancerGroup, error) {
 	var data LoadbalancerGroup
+
 	loadbalancer, err := c.GetLoadbalancer(ctx, loadbalancerId)
 	if err != nil {
 		return data, err
@@ -263,6 +265,8 @@ func (c *Client) GetLoadbalancerGroup(ctx context.Context, loadbalancerId int64,
 }
 
 func (c *Client) CreateLoadbalancerGroup(ctx context.Context, data LoadbalancerGroup) (LoadbalancerGroup, error) {
+	var dataApiResult LoadbalancerGroup
+
 	loadbalancerMutex.Lock(data.LoadbalancerId)
 	defer loadbalancerMutex.Unlock(data.LoadbalancerId)
 
@@ -270,7 +274,7 @@ func (c *Client) CreateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return LoadbalancerGroup{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup", data.LoadbalancerId), body)
@@ -296,7 +300,6 @@ func (c *Client) CreateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 		return data, err
 	}
 
-	dataApiResult := LoadbalancerGroup{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err
@@ -307,6 +310,8 @@ func (c *Client) CreateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 }
 
 func (c *Client) UpdateLoadbalancerGroup(ctx context.Context, data LoadbalancerGroup) (LoadbalancerGroup, error) {
+	var dataApiResult LoadbalancerGroup
+
 	loadbalancerMutex.Lock(data.LoadbalancerId)
 	defer loadbalancerMutex.Unlock(data.LoadbalancerId)
 
@@ -314,12 +319,12 @@ func (c *Client) UpdateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		return data, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup/%d", data.LoadbalancerId, data.Id), body)
 	if err != nil {
-		return data, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -329,18 +334,17 @@ func (c *Client) UpdateLoadbalancerGroup(ctx context.Context, data LoadbalancerG
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return data, err
+			return dataApiResult, err
 		}
 
-		return data, errors.New("update loadbalancer group failed with " + resp.Status)
+		return dataApiResult, errors.New("update loadbalancer group failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return data, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := LoadbalancerGroup{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err
@@ -381,6 +385,7 @@ func (c *Client) DeleteLoadbalancerGroup(ctx context.Context, loadbalancerId int
 
 func (c *Client) GetLoadbalancerOrigin(ctx context.Context, loadbalancerId int64, groupId int64, id int64) (LoadbalancerOrigin, error) {
 	var data LoadbalancerOrigin
+
 	group, err := c.GetLoadbalancerGroup(ctx, loadbalancerId, groupId)
 	if err != nil {
 		return data, err
@@ -396,17 +401,19 @@ func (c *Client) GetLoadbalancerOrigin(ctx context.Context, loadbalancerId int64
 }
 
 func (c *Client) CreateLoadbalancerOrigin(ctx context.Context, data LoadbalancerOrigin) (LoadbalancerOrigin, error) {
+	var dataApiResult LoadbalancerOrigin
+
 	loadbalancerMutex.Lock(data.LoadbalancerId)
 	defer loadbalancerMutex.Unlock(data.LoadbalancerId)
 
 	body, err := json.Marshal(loadbalancerOriginPayload(data))
 	if err != nil {
-		return LoadbalancerOrigin{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup/%d/origin", data.LoadbalancerId, data.GroupId), body)
 	if err != nil {
-		return LoadbalancerOrigin{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -416,18 +423,17 @@ func (c *Client) CreateLoadbalancerOrigin(ctx context.Context, data Loadbalancer
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return LoadbalancerOrigin{}, err
+			return dataApiResult, err
 		}
 
-		return LoadbalancerOrigin{}, errors.New("create loadbalancer origin failed with " + resp.Status)
+		return dataApiResult, errors.New("create loadbalancer origin failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return LoadbalancerOrigin{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := LoadbalancerOrigin{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err
@@ -440,17 +446,19 @@ func (c *Client) CreateLoadbalancerOrigin(ctx context.Context, data Loadbalancer
 }
 
 func (c *Client) UpdateLoadbalancerOrigin(ctx context.Context, data LoadbalancerOrigin) (LoadbalancerOrigin, error) {
+	var dataApiResult LoadbalancerOrigin
+
 	loadbalancerMutex.Lock(data.LoadbalancerId)
 	defer loadbalancerMutex.Unlock(data.LoadbalancerId)
 
 	body, err := json.Marshal(loadbalancerOriginPayload(data))
 	if err != nil {
-		return LoadbalancerOrigin{}, err
+		return dataApiResult, err
 	}
 
 	resp, err := c.doRequest(ctx, http.MethodPost, fmt.Sprintf("/loadbalancer/%d/origingroup/%d/origin/%d", data.LoadbalancerId, data.GroupId, data.Id), body)
 	if err != nil {
-		return LoadbalancerOrigin{}, err
+		return dataApiResult, err
 	}
 
 	defer utils.Drain(resp.Body)
@@ -460,18 +468,17 @@ func (c *Client) UpdateLoadbalancerOrigin(ctx context.Context, data Loadbalancer
 	if resp.StatusCode != http.StatusOK {
 		err := extractErrorMessage(resp)
 		if err != nil {
-			return LoadbalancerOrigin{}, err
+			return dataApiResult, err
 		}
 
-		return LoadbalancerOrigin{}, errors.New("update loadbalancer origin failed with " + resp.Status)
+		return dataApiResult, errors.New("update loadbalancer origin failed with " + resp.Status)
 	}
 
 	bodyResp, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return LoadbalancerOrigin{}, err
+		return dataApiResult, err
 	}
 
-	dataApiResult := LoadbalancerOrigin{}
 	err = json.Unmarshal(bodyResp, &dataApiResult)
 	if err != nil {
 		return dataApiResult, err

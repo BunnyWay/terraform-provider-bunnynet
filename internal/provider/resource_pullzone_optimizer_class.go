@@ -466,7 +466,7 @@ func (r *PullzoneOptimizerClassResource) convertModelToApi(ctx context.Context, 
 		properties["sepia"] = strconv.FormatInt(dataTf.Sepia.ValueInt64(), 10)
 	}
 
-	dataApi := api.PullzoneOptimizerClass{}
+	var dataApi api.PullzoneOptimizerClass
 	dataApi.PullzoneId = dataTf.PullzoneId.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
 	dataApi.Properties = properties
@@ -475,14 +475,14 @@ func (r *PullzoneOptimizerClassResource) convertModelToApi(ctx context.Context, 
 }
 
 func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneOptimizerClass) (PullzoneOptimizerClassResourceModel, diag.Diagnostics) {
-	dataTf := PullzoneOptimizerClassResourceModel{}
+	var dataTf PullzoneOptimizerClassResourceModel
 	dataTf.PullzoneId = types.Int64Value(dataApi.PullzoneId)
 	dataTf.Name = types.StringValue(dataApi.Name)
 
 	if v, ok := dataApi.Properties["width"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid width value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid width value")}
 		}
 
 		dataTf.Width = types.Int64Value(int64(value))
@@ -491,7 +491,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["height"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid height value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid height value")}
 		}
 
 		dataTf.Height = types.Int64Value(int64(value))
@@ -504,7 +504,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["quality"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid quality value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid quality value")}
 		}
 
 		dataTf.Quality = types.Int64Value(int64(value))
@@ -517,7 +517,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["blur"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid blur value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid blur value")}
 		}
 
 		dataTf.Blur = types.Int64Value(int64(value))
@@ -542,7 +542,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["brightness"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid brightness value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid brightness value")}
 		}
 
 		dataTf.Brightness = types.Int64Value(int64(value))
@@ -551,7 +551,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["saturation"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid saturation value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid saturation value")}
 		}
 
 		dataTf.Saturation = types.Int64Value(int64(value))
@@ -560,7 +560,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["hue"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid hue value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid hue value")}
 		}
 
 		dataTf.Hue = types.Int64Value(int64(value))
@@ -569,7 +569,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["contrast"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid contrast value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid contrast value")}
 		}
 
 		dataTf.Contrast = types.Int64Value(int64(value))
@@ -582,7 +582,7 @@ func (r *PullzoneOptimizerClassResource) convertApiToModel(dataApi api.PullzoneO
 	if v, ok := dataApi.Properties["sepia"]; ok {
 		value, err := strconv.Atoi(v)
 		if err != nil {
-			return PullzoneOptimizerClassResourceModel{}, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid sepia value")}
+			return dataTf, diag.Diagnostics{diag.NewErrorDiagnostic("Error converting API data", "Invalid sepia value")}
 		}
 
 		dataTf.Sepia = types.Int64Value(int64(value))

@@ -337,7 +337,7 @@ func (r *PullzoneHostnameResource) ImportState(ctx context.Context, req resource
 }
 
 func (r *PullzoneHostnameResource) convertModelToApi(ctx context.Context, dataTf PullzoneHostnameResourceModel) api.PullzoneHostname {
-	dataApi := api.PullzoneHostname{}
+	var dataApi api.PullzoneHostname
 	dataApi.Id = dataTf.Id.ValueInt64()
 	dataApi.PullzoneId = dataTf.PullzoneId.ValueInt64()
 	dataApi.Name = dataTf.Name.ValueString()
@@ -350,7 +350,7 @@ func (r *PullzoneHostnameResource) convertModelToApi(ctx context.Context, dataTf
 }
 
 func (r *PullzoneHostnameResource) convertApiToModel(dataApi api.PullzoneHostname) (PullzoneHostnameResourceModel, diag.Diagnostics) {
-	dataTf := PullzoneHostnameResourceModel{}
+	var dataTf PullzoneHostnameResourceModel
 	dataTf.Id = types.Int64Value(dataApi.Id)
 	dataTf.PullzoneId = types.Int64Value(dataApi.PullzoneId)
 	dataTf.Name = types.StringValue(dataApi.Name)
