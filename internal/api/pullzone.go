@@ -143,6 +143,7 @@ type Pullzone struct {
 
 	// routing
 	Type                      uint8    `json:"Type"`
+	IpFamilyPolicy            uint8    `json:"IpFamilyPolicy"`
 	EnableGeoZoneAF           bool     `json:"EnableGeoZoneAF"`
 	EnableGeoZoneASIA         bool     `json:"EnableGeoZoneASIA"`
 	EnableGeoZoneEU           bool     `json:"EnableGeoZoneEU"`

@@ -174,7 +174,8 @@ var pullzoneOriginTypes = map[string]attr.Type{
 }
 
 var pullzoneRoutingTypes = map[string]attr.Type{
-	"tier": types.StringType,
+	"tier":      types.StringType,
+	"ip_family": types.StringType,
 	"zones": types.SetType{
 		ElemType: types.StringType,
 	},
@@ -1311,6 +1312,18 @@ func (r *PullzoneResource) Schema(ctx context.Context, req resource.SchemaReques
 						},
 						MarkdownDescription: generateMarkdownMapOptions(pullzoneRoutingTierMap),
 					},
+					"ip_family": schema.StringAttribute{
+						Optional: true,
+						Computed: true,
+						Default:  stringdefault.StaticString("DualStack"),
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
+						Validators: []validator.String{
+							stringvalidator.OneOf(maps.Values(pullzoneIpFamilyMap)...),
+						},
+						MarkdownDescription: generateMarkdownMapOptions(pullzoneIpFamilyMap),
+					},
 					"zones": schema.SetAttribute{
 						ElementType: types.StringType,
 						Optional:    true,
@@ -1375,6 +1388,7 @@ func (r *PullzoneResource) ConfigValidators(ctx context.Context) []resource.Conf
 		pullzoneresourcevalidator.Origin(),
 		pullzoneresourcevalidator.PermacacheCacheExpirationTime(),
 		pullzoneresourcevalidator.CacheStaleBackgroundUpdate(),
+		pullzoneresourcevalidator.IpFamily(),
 	}
 }
 
@@ -1755,6 +1769,7 @@ func (r *PullzoneResource) convertModelToApi(ctx context.Context, dataTf Pullzon
 
 	// routing
 	dataApi.Type = mapValueToKey(pullzoneRoutingTierMap, routing["tier"].(types.String).ValueString())
+	dataApi.IpFamilyPolicy = mapValueToKey(pullzoneIpFamilyMap, routing["ip_family"].(types.String).ValueString())
 	dataApi.RoutingFilters = utils.ConvertSetToStringSlice(routing["filters"].(types.Set))
 	dataApi.BlockedCountries = utils.ConvertSetToStringSlice(routing["blocked_countries"].(types.Set))
 	dataApi.BudgetRedirectedCountries = utils.ConvertSetToStringSlice(routing["redirected_countries"].(types.Set))
@@ -2113,7 +2128,8 @@ func pullzoneApiToTf(dataApi api.Pullzone) (PullzoneResourceModel, diag.Diagnost
 	// routing
 	{
 		routingValues := map[string]attr.Value{
-			"tier": types.StringValue(mapKeyToValue(pullzoneRoutingTierMap, dataApi.Type)),
+			"tier":      types.StringValue(mapKeyToValue(pullzoneRoutingTierMap, dataApi.Type)),
+			"ip_family": types.StringValue(mapKeyToValue(pullzoneIpFamilyMap, dataApi.IpFamilyPolicy)),
 		}
 
 		// zones

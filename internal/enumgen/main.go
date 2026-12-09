@@ -125,6 +125,12 @@ func generateFromOpenApiSchemaCore() []GenResult {
 			},
 			{
 				File:      providerFile,
+				Variable:  "pullzoneIpFamilyMap",
+				SchemaKey: "IpFamilyPolicy",
+				Type:      "map[uint8]string",
+			},
+			{
+				File:      providerFile,
 				Variable:  "pullzoneLogAnonymizedStyleMap",
 				SchemaKey: "LogAnonymizationType",
 				Type:      "map[uint8]string",

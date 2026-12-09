@@ -63,6 +63,13 @@ var pullzoneAccessListTypeMap = map[uint8]string{
 	5: "JA4",
 }
 
+var pullzoneIpFamilyMap = map[uint8]string{
+	0: "IPv4Only",
+	1: "DualStack",
+	2: "DualStackPreferIPv6",
+	3: "IPv6Only",
+}
+
 var pullzoneLogAnonymizedStyleMap = map[uint8]string{
 	0: "OneDigit",
 	1: "Drop",
