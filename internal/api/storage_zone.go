@@ -27,6 +27,8 @@ type StorageZone struct {
 	Custom404FilePath  string   `json:"Custom404FilePath,omitempty"`
 	Rewrite404To200    bool     `json:"Rewrite404To200"`
 	DateModified       string   `json:"DateModified,omitempty"`
+	FtpEnabled         bool     `json:"FtpEnabled,omitempty"`
+	SftpEnabled        bool     `json:"SftpEnabled,omitempty"`
 }
 
 func (c *Client) GetStorageZone(ctx context.Context, id int64) (StorageZone, error) {
@@ -74,6 +76,8 @@ func (c *Client) CreateStorageZone(ctx context.Context, data StorageZone) (Stora
 		"Region":             data.Region,
 		"ReplicationRegions": data.ReplicationRegions,
 		"StorageZoneType":    data.StorageZoneType,
+		"FtpEnabled":         data.FtpEnabled,
+		"SftpEnabled":        data.SftpEnabled,
 	})
 
 	if err != nil {
@@ -119,6 +123,8 @@ func (c *Client) UpdateStorageZone(ctx context.Context, dataApi StorageZone) (St
 		"Rewrite404To200":   dataApi.Rewrite404To200,
 		"ReplicationZones":  dataApi.ReplicationRegions,
 		"Custom404FilePath": dataApi.Custom404FilePath,
+		"FtpEnabled":        dataApi.FtpEnabled,
+		"SftpEnabled":       dataApi.SftpEnabled,
 	}
 
 	body, err := json.Marshal(dataUpdate)

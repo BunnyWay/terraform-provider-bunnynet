@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - resource `pullzone`: support `routing.ip_family`;
+- resource `storage_zone`: add `ftp_enabled` and `sftp_enabled` attributes;
 
 ### Fixed
 - action `url_cache_purge`: do not log the purged URL, as it can be sensitive;

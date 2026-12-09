@@ -19,6 +19,16 @@ resource "bunnynet_storage_zone" "test" {
 }
 `
 
+const configStorageZoneProtocolsTest = `
+resource "bunnynet_storage_zone" "test" {
+  name = "test-acceptance-%s"
+  region = "DE"
+  zone_tier = "Standard"
+  ftp_enabled = %t
+  sftp_enabled = %t
+}
+`
+
 func TestAccStorageZoneResource(t *testing.T) {
 	resourceName := "bunnynet_storage_zone.test"
 	testKey := generateRandomString(12)
@@ -33,6 +43,29 @@ func TestAccStorageZoneResource(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(resourceName, "name", fmt.Sprintf("test-acceptance-%s", testKey)),
 					resource.TestCheckResourceAttr(resourceName, "region", "DE"),
+					resource.TestCheckResourceAttr(resourceName, "ftp_enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "sftp_enabled", "false"),
+				),
+			},
+			{
+				Config: fmt.Sprintf(configStorageZoneProtocolsTest, testKey, false, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "ftp_enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "sftp_enabled", "true"),
+				),
+			},
+			{
+				Config: fmt.Sprintf(configStorageZoneProtocolsTest, testKey, true, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "ftp_enabled", "true"),
+					resource.TestCheckResourceAttr(resourceName, "sftp_enabled", "false"),
+				),
+			},
+			{
+				Config: config,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "ftp_enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "sftp_enabled", "false"),
 				),
 			},
 			{

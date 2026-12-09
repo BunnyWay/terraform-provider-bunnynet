@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
@@ -59,6 +60,8 @@ type StorageZoneResourceModel struct {
 	Custom404FilePath  types.String `tfsdk:"custom_404_file_path"`
 	Rewrite404To200    types.Bool   `tfsdk:"rewrite_404_to_200"`
 	DateModified       types.String `tfsdk:"date_modified"`
+	FtpEnabled         types.Bool   `tfsdk:"ftp_enabled"`
+	SftpEnabled        types.Bool   `tfsdk:"sftp_enabled"`
 }
 
 func (r *StorageZoneResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -170,6 +173,24 @@ func (r *StorageZoneResource) Schema(ctx context.Context, req resource.SchemaReq
 			"date_modified": schema.StringAttribute{
 				Computed:    true,
 				Description: "The date when the zone was last modified.",
+			},
+			"ftp_enabled": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
+				Description: "Indicates whether the storage zone can be accessed over FTP. When not set, new storage zones have FTP disabled and existing storage zones keep their current setting.",
+			},
+			"sftp_enabled": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
+				Description: "Indicates whether the storage zone can be accessed over SFTP. When not set, new storage zones have SFTP disabled and existing storage zones keep their current setting.",
 			},
 		},
 	}
@@ -346,6 +367,8 @@ func (r *StorageZoneResource) convertModelToApi(ctx context.Context, dataTf Stor
 	dataApi.Rewrite404To200 = dataTf.Rewrite404To200.ValueBool()
 	dataApi.Custom404FilePath = dataTf.Custom404FilePath.ValueString()
 	dataApi.DateModified = dataTf.DateModified.ValueString()
+	dataApi.FtpEnabled = dataTf.FtpEnabled.ValueBool()
+	dataApi.SftpEnabled = dataTf.SftpEnabled.ValueBool()
 
 	{
 		replicationRegions := []string{}
@@ -370,6 +393,8 @@ func (r *StorageZoneResource) convertApiToModel(dataApi api.StorageZone) (Storag
 	dataTf.S3Hostname = types.StringValue(dataApi.S3Hostname)
 	dataTf.DateModified = types.StringValue(dataApi.DateModified)
 	dataTf.Custom404FilePath = typeStringOrNull(dataApi.Custom404FilePath)
+	dataTf.FtpEnabled = types.BoolValue(dataApi.FtpEnabled)
+	dataTf.SftpEnabled = types.BoolValue(dataApi.SftpEnabled)
 
 	{
 		replicationRegions, err := utils.ConvertStringSliceToSet(dataApi.ReplicationRegions)
