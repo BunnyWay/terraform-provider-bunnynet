@@ -32,8 +32,10 @@ resource "bunnynet_storage_zone" "example" {
 ### Optional
 
 - `custom_404_file_path` (String) The file path for a custom 404 error page.
+- `ftp_enabled` (Boolean) Indicates whether the storage zone can be accessed over FTP. When not set, new storage zones have FTP disabled and existing storage zones keep their current setting.
 - `replication_regions` (Set of String) A set of regions for data replication.
 - `rewrite_404_to_200` (Boolean) Indicates whether to rewrite 404 errors to 200 status.
+- `sftp_enabled` (Boolean) Indicates whether the storage zone can be accessed over SFTP. When not set, new storage zones have SFTP disabled and existing storage zones keep their current setting.
 - `type` (String) Options: `S3`, `Standard`
 
 ### Read-Only
