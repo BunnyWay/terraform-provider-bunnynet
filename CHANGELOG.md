@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.21.1 - 2026-12-10
+
 ### Added
 - resource `pullzone`: support `routing.ip_family`;
 - resource `storage_zone`: add `ftp_enabled` and `sftp_enabled` attributes;
