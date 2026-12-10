@@ -198,7 +198,6 @@ func (r *PullzoneResource) Metadata(ctx context.Context, req resource.MetadataRe
 
 func (r *PullzoneResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	emptySetDefault := types.SetValueMust(types.StringType, []attr.Value{})
-	pullzoneTlsSupportDefault := utils.ConvertStringSliceToSetMust([]string{"TLSv1.0", "TLSv1.1"})
 	pullzoneCorsExtensionsSetDefault := utils.ConvertStringSliceToSetMust(pullzoneCorsExtensionsDefault)
 	pullzoneRoutingZonesDefault := utils.ConvertStringSliceToSetMust([]string{"AF", "ASIA", "EU", "SA", "US"})
 	pullzoneRoutingFiltersDefault := utils.ConvertStringSliceToSetMust([]string{"all"})
@@ -682,7 +681,7 @@ func (r *PullzoneResource) Schema(ctx context.Context, req resource.SchemaReques
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,
-				Default:     setdefault.StaticValue(pullzoneTlsSupportDefault),
+				Default:     setdefault.StaticValue(emptySetDefault),
 				PlanModifiers: []planmodifier.Set{
 					setplanmodifier.UseStateForUnknown(),
 				},
