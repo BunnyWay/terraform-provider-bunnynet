@@ -166,12 +166,12 @@ func (r *PullzoneEdgeruleResource) Schema(ctx context.Context, req resource.Sche
 			"priority": schema.Int64Attribute{
 				Optional: true,
 				Computed: true,
-				Default:  int64default.StaticInt64(0),
+				Default:  int64default.StaticInt64(1),
 				PlanModifiers: []planmodifier.Int64{
 					int64planmodifier.UseStateForUnknown(),
 				},
 				Validators: []validator.Int64{
-					int64validator.AtLeast(0),
+					int64validator.AtLeast(1),
 				},
 				Description: "The priority of the edge rule. The lower number is executed first.",
 			},
