@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+- Go package `bunnynet`: export the provider, so other Go programs can import it;
+
 ### Changed
 - resource `pullzone_edgerule`: `priority` can't be zero;
 
