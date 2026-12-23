@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - resource `pullzone_edgerule`: `priority` can't be zero;
+- data source `dns_record`: fail when more than one record matches `name` and `type`, instead of returning the first; set `id` to choose one;
 
 ## 0.21.1 - 2026-12-10
 
