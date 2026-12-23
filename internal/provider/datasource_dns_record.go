@@ -162,6 +162,7 @@ func (d *DnsRecordDataSource) Read(ctx context.Context, req datasource.ReadReque
 		return
 	}
 
+	var matches []api.DnsRecord
 	for _, record := range zone.Records {
 		if !data.Id.IsNull() && record.Id != data.Id.ValueInt64() {
 			continue
@@ -171,6 +172,19 @@ func (d *DnsRecordDataSource) Read(ctx context.Context, req datasource.ReadReque
 			continue
 		}
 
+		matches = append(matches, record)
+	}
+
+	if len(matches) > 1 {
+		resp.Diagnostics.AddError(
+			"Found more than one DNS record",
+			fmt.Sprintf("DNS zone has %d records %s %s, set `id` to choose one", len(matches), data.Type.ValueString(), data.Name.ValueString()),
+		)
+		return
+	}
+
+	if len(matches) == 1 {
+		record := matches[0]
 		record.Zone = zone.Id
 		dataResult, diags := dnsRecordApiToTf(ctx, record)
 		if diags.HasError() {
