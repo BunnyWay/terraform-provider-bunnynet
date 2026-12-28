@@ -14,24 +14,20 @@ import (
 )
 
 type Database struct {
-	Id              string   `json:"id"`
-	Name            string   `json:"name"`
-	Url             string   `json:"url"`
-	BlockReads      bool     `json:"block_reads"`
-	BlockWrites     bool     `json:"block_writes"`
-	SizeMax         string   `json:"size_max"`
-	CurrentSize     string   `json:"current_size"`
-	StorageRegion   string   `json:"storage_region"`
-	PrimaryRegions  []string `json:"primary_regions"`
-	ReplicasRegions []string `json:"replicas_regions"`
+	Id              string   `json:"Id"`
+	Name            string   `json:"Name"`
+	Url             string   `json:"Url"`
+	StorageRegion   string   `json:"StorageRegion"`
+	PrimaryRegions  []string `json:"PrimaryRegions"`
+	ReplicasRegions []string `json:"ReplicasRegions"`
 }
 
 func (c *Client) GetDatabase(ctx context.Context, id string) (Database, error) {
 	var data struct {
-		Database Database `json:"db"`
+		Database Database `json:"Db"`
 	}
 
-	resp, err := c.doJWTRequest(ctx, http.MethodGet, fmt.Sprintf("/edgedb/v2/databases/%s", id), nil)
+	resp, err := c.doRequest(ctx, http.MethodGet, fmt.Sprintf("/database/v3/databases/%s", id), nil)
 	if err != nil {
 		return data.Database, err
 	}
@@ -66,17 +62,17 @@ func (c *Client) GetDatabase(ctx context.Context, id string) (Database, error) {
 
 func (c *Client) CreateDatabase(ctx context.Context, data Database) (Database, error) {
 	body, err := json.Marshal(map[string]interface{}{
-		"name":             data.Name,
-		"primary_regions":  data.PrimaryRegions,
-		"replicas_regions": data.ReplicasRegions,
-		"storage_region":   data.StorageRegion,
+		"Name":            data.Name,
+		"StorageRegion":   data.StorageRegion,
+		"PrimaryRegions":  data.PrimaryRegions,
+		"ReplicasRegions": data.ReplicasRegions,
 	})
 
 	if err != nil {
 		return Database{}, err
 	}
 
-	resp, err := c.doJWTRequest(ctx, http.MethodPost, "/edgedb/v2/databases", body)
+	resp, err := c.doRequest(ctx, http.MethodPost, "/database/v3/databases", body)
 	if err != nil {
 		return Database{}, err
 	}
@@ -98,7 +94,7 @@ func (c *Client) CreateDatabase(ctx context.Context, data Database) (Database, e
 	}
 
 	var dataApiResult struct {
-		Id string `json:"db_id"`
+		Id string `json:"DbId"`
 	}
 
 	err = json.Unmarshal(bodyResp, &dataApiResult)
@@ -113,15 +109,15 @@ func (c *Client) CreateDatabase(ctx context.Context, data Database) (Database, e
 
 func (c *Client) UpdateDatabase(ctx context.Context, data Database) (Database, error) {
 	body, err := json.Marshal(map[string]interface{}{
-		"primary_regions":  data.PrimaryRegions,
-		"replicas_regions": data.ReplicasRegions,
+		"PrimaryRegions":  data.PrimaryRegions,
+		"ReplicasRegions": data.ReplicasRegions,
 	})
 
 	if err != nil {
 		return Database{}, err
 	}
 
-	resp, err := c.doJWTRequest(ctx, http.MethodPatch, fmt.Sprintf("/edgedb/v2/databases/%s", data.Id), body)
+	resp, err := c.doRequest(ctx, http.MethodPatch, fmt.Sprintf("/database/v3/databases/%s", data.Id), body)
 	if err != nil {
 		return Database{}, err
 	}
@@ -143,7 +139,7 @@ func (c *Client) UpdateDatabase(ctx context.Context, data Database) (Database, e
 }
 
 func (c *Client) DeleteDatabase(ctx context.Context, id string) error {
-	resp, err := c.doJWTRequest(ctx, http.MethodDelete, fmt.Sprintf("/edgedb/v2/databases/%s", id), nil)
+	resp, err := c.doRequest(ctx, http.MethodDelete, fmt.Sprintf("/database/v3/databases/%s", id), nil)
 	if err != nil {
 		return err
 	}

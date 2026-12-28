@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - resource `pullzone_edgerule`: `priority` can't be zero;
+- resource `database`: use v3 API;
 
 ## 0.21.1 - 2026-12-10
 
