@@ -205,16 +205,25 @@ func httpDoWithRetry(ctx context.Context, req *http.Request) (*http.Response, er
 	urlStr := fmt.Sprintf("%s://%s%s", req.URL.Scheme, req.URL.Host, req.URL.Path)
 
 	for attempt, delay := range retryDelays {
+		if attempt > 0 && req.GetBody != nil {
+			body, err := req.GetBody()
+			if err != nil {
+				return nil, err
+			}
+			req.Body = body
+		}
+
 		resp, err := httpClient.Do(req)
 
 		if err != nil {
 			tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", req.Method, urlStr, err))
-		} else {
-			tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", req.Method, urlStr, resp.Status))
+			return resp, err
 		}
 
+		tflog.Debug(ctx, fmt.Sprintf("%s %s: %s", req.Method, urlStr, resp.Status))
+
 		if resp.StatusCode != http.StatusTooManyRequests {
-			return resp, err
+			return resp, nil
 		}
 
 		utils.Drain(resp.Body) // force drain before the next request
